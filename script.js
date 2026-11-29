@@ -1416,7 +1416,7 @@
 (() => {
   if (document.querySelector('script[data-spirit-action-icons]')) return;
   const icons = document.createElement('script');
-  icons.src = '/studio-action-icons.js?v=20261102-showcase';
+  icons.src = '/studio-action-icons.js?v=20261130-design1';
   icons.defer = true;
   icons.dataset.spiritActionIcons = '1';
   document.head.appendChild(icons);
