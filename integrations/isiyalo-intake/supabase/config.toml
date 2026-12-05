@@ -1,0 +1,5 @@
+# Prepared only. No project is linked and no function has been deployed.
+# Anonymous patient requests require this deliberately public write-only endpoint.
+# It has no read response and does not create a patient account.
+[functions.submit-isiyalo-intake]
+verify_jwt = false

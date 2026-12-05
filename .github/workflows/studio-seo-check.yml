@@ -22,6 +22,7 @@ on:
       - 'previews/**/*.html'
       - 'previews/**/*.css'
       - 'previews/**/*.js'
+      - 'integrations/isiyalo-intake/**'
       - '.github/workflows/studio-seo-check.yml'
   pull_request:
     paths:
@@ -43,6 +44,7 @@ on:
       - 'previews/**/*.html'
       - 'previews/**/*.css'
       - 'previews/**/*.js'
+      - 'integrations/isiyalo-intake/**'
       - '.github/workflows/studio-seo-check.yml'
 
 permissions:
@@ -69,6 +71,9 @@ jobs:
           node --check studio-showcase.js
           node --check previews/marmalade-reef/preview.js
           node --check previews/marmalade-reef/menu-book.js
+          node --check previews/isiyalo/site.js
+          node --check previews/isiyalo/intake-config.js
+          node --test integrations/isiyalo-intake/tests/*.test.mjs
           node --test tests/studio-*.test.cjs
           python -m unittest discover -s tests -p 'test_*.py'
           python scripts/spirit2k5_seo_check.py
