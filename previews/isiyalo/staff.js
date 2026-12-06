@@ -5,10 +5,10 @@
   let state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};
   const isAdmin=()=>state.member?.role==='admin';
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-  const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);};
+  const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);box.classList.toggle('error',error);};
   const personName=id=>state.people.find(p=>p.id===id)?.display_name||'Practitioner';
   const roomName=id=>state.rooms.find(r=>r.id===id)?.name||'No room';
-  function resetView(){++epoch;state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
+  function resetView(){++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
   function setupClient(){if(client)return client;if(!config?.enabled||!window.supabase)throw Error('The staff connection is unavailable. Please contact the centre.');client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});const owner=client;client.auth.onAuthStateChange(event=>{if(client===owner&&event==='SIGNED_OUT'&&!state.demo){resetView();}});return client;}
   const range=()=>{const start=core.monday($('week-date').value||core.dateKey());return {day:start,start:core.dayStart(start),end:core.dayStart(core.addDays(start,7))};};
   function options(id,items,allLabel){const target=$(id),old=target.value;target.replaceChildren();if(allLabel){const o=el('option',allLabel);o.value='';target.append(o);}for(const item of items){const o=el('option',item.name||item.display_name);o.value=item.id;target.append(o);}if([...target.options].some(o=>o.value===old))target.value=old;}
@@ -28,9 +28,38 @@
   function action(label,fn){const b=el('button',label,'button button-small');b.type='button';b.addEventListener('click',()=>run(fn));return b;}
   function listItem(parent,title,detail,buttons=[]){const row=el('div',undefined,'list-item'),copy=el('div',undefined,'list-copy');copy.append(el('strong',title),el('p',detail));row.append(copy);const actions=el('div',undefined,'list-actions');buttons.forEach(b=>actions.append(b));row.append(actions);parent.append(row);}
   function edit(item,type){const form=$(type+'-form');form.dataset.editId=item.id;$(type+'-practitioner').value=item.practitioner_id;$(type+'-room').value=item.room_id||'';$(type+'-start').value=core.localInput(item.starts_at);$(type+'-end').value=core.localInput(item.ends_at);if(type==='window')$('window-published').checked=item.published;else{$('event-status').value=item.status;$('event-title').value=item.title||'';$('event-note').value=item.private_note||'';}form.scrollIntoView({block:'start',behavior:'smooth'});$(type+'-start').focus();status('Editing '+(type==='window'?'offered hours':'calendar entry')+'. Save the form to apply your changes.');}
+  // Weekly overview and cancellation history use only the already-authorised in-memory rows.
+  // Nothing is persisted or requested from another practitioner's calendar.
+  function renderOverview(events,windows,cancelled){
+    const parent=$('week-calendar').parentElement;
+    let overview=$('staff-week-overview');
+    if(!overview){
+      overview=el('div',undefined,'calendar-meta');overview.id='staff-week-overview';
+      overview.setAttribute('role','region');overview.setAttribute('aria-label','Weekly overview');
+      overview.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:12px 0';
+      parent.insertBefore(overview,$('week-calendar'));
+    }
+    overview.replaceChildren();
+    for(const [label,count] of [['Bookings',events.filter(e=>e.status==='booked').length],['Blocked times',events.filter(e=>e.status==='blocked').length],['Published windows',windows.filter(w=>w.published).length],['Cancelled entries',cancelled.length]]){
+      const tile=el('div',undefined,'calendar-day');tile.style.cssText='min-height:88px;padding:14px;background:var(--surface)';
+      const number=el('strong',String(count));number.style.cssText='display:block;font:32px/1.2 Georgia,serif;margin-bottom:5px';
+      tile.append(number,el('span',label,'fine-print'));overview.append(tile);
+    }
+    let history=$('staff-cancelled-history');
+    if(!history){
+      history=el('details',undefined,'record-list');history.id='staff-cancelled-history';
+      $('event-list').insertAdjacentElement('afterend',history);
+    }
+    history.replaceChildren();
+    const summary=el('summary','Cancelled entries ('+cancelled.length+')');summary.style.cssText='cursor:pointer;font-weight:600;padding:16px 0;min-height:44px';history.append(summary);
+    history.append(el('p','Retained calendar history for the selected week and filters. Cancelled entries no longer reserve rooms or practitioners.','fine-print'));
+    if(!cancelled.length)history.append(el('p','No cancelled entries in this view.','empty-state'));
+    for(const item of cancelled){listItem(history,item.title||'Cancelled appointment',personName(item.practitioner_id)+' · '+core.dayLabel(core.dateKey(item.starts_at))+' '+core.clock(item.starts_at)+'–'+core.clock(item.ends_at)+' · '+roomName(item.room_id));}
+  }
   function render(){
     const grid=$('week-calendar');grid.replaceChildren();const r=range(),events=filtered(state.events).filter(e=>e.status!=='cancelled'),windows=filtered(state.windows);
     for(let i=0;i<7;i++){const day=core.addDays(r.day,i),section=el('section',undefined,'calendar-day');section.append(el('h3',core.dayLabel(day),'day-heading'));const items=[...windows.map(w=>({...w,kind:w.published?'available':'unpublished'})),...events.map(e=>({...e,kind:e.status}))].filter(e=>core.overlaps(e,{starts_at:core.dayStart(day),ends_at:core.dayStart(core.addDays(day,1))})).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!items.length)section.append(el('p','No calendar entries','empty-state'));items.forEach(item=>section.append(entry(item,item.kind)));grid.append(section);}
+    renderOverview(events,windows,filtered(state.events).filter(e=>e.status==='cancelled'));
     $('calendar-summary').textContent=`${events.filter(e=>e.status==='booked').length} bookings · ${windows.length} offered windows · South African time (SAST). Bookings and blocks override offered hours.`;
     const eventList=$('event-list'),windowList=$('window-list');eventList.replaceChildren();windowList.replaceChildren();
     for(const item of events){listItem(eventList,item.title||'Private appointment',`${personName(item.practitioner_id)} · ${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)}`+(item.private_note?' · '+item.private_note:''),[action('Edit',()=>edit(item,'event')),action('Cancel entry',()=>save('isiyalo_calendar_events',{status:'cancelled'},item.id))]);}
@@ -61,6 +90,8 @@
   $('login-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const sdk=setupClient(),result=await sdk.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});$('login-password').value='';if(result.error)throw Error('Sign-in failed. Check your email, password and account activation.');try{await load();}catch(error){await sdk.auth.signOut({scope:'local'});resetView();throw error;}});});
   $('logout').addEventListener('click',()=>run(async()=>{const sdk=client;client=null;let serverError=false;if(sdk&&!state.demo){try{const result=await sdk.auth.signOut({scope:'local'});serverError=Boolean(result.error);}catch(_){serverError=true;}finally{try{await sdk.auth.stopAutoRefresh();}catch(_){serverError=true;}}}resetView();status(serverError?'Signed out of this tab. The server sign-out could not be confirmed.':'You have signed out.');}));
   $('refresh').addEventListener('click',()=>run(async()=>{try{await load();}catch(error){resetView();throw error;}}));
+  const todayButton=el('button','This week','button button-outline');todayButton.type='button';todayButton.id='staff-this-week';todayButton.setAttribute('aria-label','Return to the current week');$('week-date').parentElement.parentElement.append(todayButton);
+  todayButton.addEventListener('click',()=>run(async()=>{$('week-date').value=core.monday();await load();}));
   $('week-date').value=core.monday();$('week-date').addEventListener('change',()=>run(async()=>{$('week-date').value=core.monday($('week-date').value||core.dateKey());await load();}));
   $('previous-week').addEventListener('click',()=>run(async()=>{$('week-date').value=core.addDays(core.monday($('week-date').value),-7);await load();}));$('next-week').addEventListener('click',()=>run(async()=>{$('week-date').value=core.addDays(core.monday($('week-date').value),7);await load();}));
   for(const id of ['person-filter','room-filter'])$(id).addEventListener('change',render);
