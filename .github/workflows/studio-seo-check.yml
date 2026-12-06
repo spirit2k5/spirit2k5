@@ -77,6 +77,7 @@ jobs:
           node --check previews/marmalade-reef/menu-book.js
           node --check previews/isiyalo/site.js
           node --check previews/isiyalo/visual-motion.js
+          node --check previews/isiyalo/experience.js
           node --check previews/isiyalo/staff.js
           node --check previews/isiyalo/calendar-core.js
           node --check previews/isiyalo/availability.js
