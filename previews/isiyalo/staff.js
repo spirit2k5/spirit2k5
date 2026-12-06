@@ -8,7 +8,7 @@
   const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);box.classList.toggle('error',error);};
   const personName=id=>state.people.find(p=>p.id===id)?.display_name||'Practitioner';
   const roomName=id=>state.rooms.find(r=>r.id===id)?.name||'No room';
-  function resetView(){staffTab='overview';++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
+  function resetView(){staffTab='overview';$('staff-admin-summary')?.replaceChildren();$('staff-admin-agenda')?.replaceChildren();++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
   function setupClient(){if(client)return client;if(!config?.enabled||!window.supabase)throw Error('The staff connection is unavailable. Please contact the centre.');client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});const owner=client;client.auth.onAuthStateChange(event=>{if(client===owner&&event==='SIGNED_OUT'&&!state.demo){resetView();}});return client;}
   const range=()=>{const start=core.monday($('week-date').value||core.dateKey());return {day:start,start:core.dayStart(start),end:core.dayStart(core.addDays(start,7))};};
   function options(id,items,allLabel){const target=$(id),old=target.value;target.replaceChildren();if(allLabel){const o=el('option',allLabel);o.value='';target.append(o);}for(const item of items){const o=el('option',item.name||item.display_name);o.value=item.id;target.append(o);}if([...target.options].some(o=>o.value===old))target.value=old;}
@@ -74,19 +74,24 @@
     if(resetFilters){if(isAdmin())$('person-filter').value='';$('room-filter').value='';}
     const ws=$('workspace-view');
     ws.dataset.staffTab=tab;
+    ws.dataset.staffRole=isAdmin()?'admin':'practitioner';
     for(const [key,panel] of Object.entries(staffPanels))panel.classList.toggle('staff-screen-hidden',key!==tab);
     const calendarTab=tab==='calendar'||tab==='bookings'||tab==='availability';
     $('staff-week-controls').hidden=!calendarTab;
     for(const btn of staffNav.querySelectorAll('[data-staff-tab]')){
       const active=btn.dataset.staffTab===tab;
       btn.setAttribute('aria-current',active?'page':'false');
-      btn.hidden=!isAdmin()&&['people','rooms'].includes(btn.dataset.staffTab);
+      btn.hidden=(btn.dataset.staffAudience==='admin'&&!isAdmin())||(btn.dataset.staffAudience==='practitioner'&&isAdmin());
     }
     const heading=$('staff-screen-title');
     const titles={overview:'What would you like to do?',calendar:'Calendar',bookings:'Appointments',availability:'Working hours',people:'Staff members',rooms:'Rooms'};
-    heading.textContent=titles[tab];
+    heading.textContent=isAdmin()?({overview:'Manage your centre',calendar:'Centre calendar',bookings:'Centre appointments',availability:'Staff working hours',people:'Practitioners',rooms:'Consulting rooms'}[tab]):titles[tab];
+    $('workspace-heading').textContent=isAdmin()?'Administrator dashboard':'My workspace';
+    if($('staff-practitioner-home'))$('staff-practitioner-home').hidden=isAdmin();
+    if($('staff-admin-home'))$('staff-admin-home').hidden=!isAdmin();
     if($('staff-home-admin'))$('staff-home-admin').hidden=!isAdmin();
-    if($('staff-home-subtitle'))$('staff-home-subtitle').textContent=state.demo?'You are using sample data. Nothing here changes real bookings.':'Choose an option below to get started.';
+    if($('staff-home-subtitle'))$('staff-home-subtitle').textContent=state.demo?'Demo account · All changes are temporary.':isAdmin()?'Manage staff, rooms and appointments in one place.':'Manage your own appointments and working hours.';
+    const hoursHelp=$('window-form').closest('.panel').querySelector('p.muted');if(hoursHelp)hoursHelp.textContent=isAdmin()?'Select a practitioner, room and the hours they are available.':'Choose the room and times you are available.';
     if(resetFilters)render();
     if(scroll){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
   }
@@ -98,9 +103,9 @@
     if(!toolbar)return;
     const shell=el('div',undefined,'staff-app-navigation');
     const nav=el('nav',undefined,'staff-app-nav');nav.setAttribute('aria-label','Staff workspace');
-    const links=[['overview','Home','home'],['calendar','Calendar','calendar'],['bookings','Bookings','booking'],['availability','Hours','clock']];
-    for(const [key,label,ico] of links){
-      const b=el('button',undefined,'staff-nav-button');b.type='button';b.dataset.staffTab=key;
+    const links=[['overview','Home','home','all'],['calendar','Calendar','calendar','all'],['bookings','Bookings','booking','all'],['people','Staff','people','admin'],['rooms','Rooms','room','admin'],['availability','My hours','clock','practitioner']];
+    for(const [key,label,ico,audience] of links){
+      const b=el('button',undefined,'staff-nav-button');b.type='button';b.dataset.staffTab=key;b.dataset.staffAudience=audience;
       b.append(staffIcon(ico),el('span',label));b.addEventListener('click',()=>selectStaffTab(key,true));nav.append(b);
     }
     shell.append(nav);const title=el('h2','Your week at a glance','staff-screen-title');title.id='staff-screen-title';title.tabIndex=-1;
@@ -108,17 +113,27 @@
     const privacy=ws.querySelector('.privacy-note');privacy.insertAdjacentElement('afterend',shell);shell.insertAdjacentElement('afterend',title);title.insertAdjacentElement('afterend',controls);
     const home=el('section',undefined,'staff-task-home');home.id='staff-task-home';
     const intro=el('p','Choose an option below to get started.','muted');intro.id='staff-home-subtitle';home.append(intro);
-    const tasks=el('div',undefined,'staff-task-grid');
+    const tasks=el('div',undefined,'staff-task-grid');tasks.id='staff-practitioner-home';
     function task(tab,title,description,icon){
       const b=el('button',undefined,'staff-task-card');b.type='button';b.append(staffIcon(icon));
       const copy=el('span',undefined,'staff-task-copy');copy.append(el('strong',title),el('small',description));b.append(copy,staffIcon('next'));
       b.addEventListener('click',()=>{selectStaffTab(tab,true);const f=tab==='bookings'?$('event-form'):tab==='availability'?$('window-form'):null;if(f){const details=f.closest('details');if(details)details.open=true;}});
       return b;
     }
-    tasks.append(task('bookings','Book an appointment','Choose a person, room and time.','booking'),task('calendar','View the calendar','See who is available or booked.','calendar'),task('availability','Set working hours','Choose when appointments can be booked.','clock'));
+    tasks.append(task('calendar','My calendar','See your own appointments and working hours.','calendar'),task('bookings','My appointments','Add, change or cancel your appointments.','booking'),task('availability','My working hours','Choose when you are available.','clock'));
     home.append(tasks);
-    const admin=el('section',undefined,'staff-home-admin');admin.id='staff-home-admin';admin.append(el('h3','Centre management'));
-    const more=el('div',undefined,'staff-task-grid');more.append(task('people','Manage staff','Invite or manage practitioners.','people'),task('rooms','Manage rooms','Add or change consulting rooms.','room'));admin.append(more);home.append(admin);
+    const adminHome=el('section',undefined,'staff-admin-home');adminHome.id='staff-admin-home';adminHome.hidden=true;
+    const summary=el('div',undefined,'staff-admin-summary');summary.id='staff-admin-summary';summary.setAttribute('aria-label','Centre at a glance');
+    adminHome.append(summary);
+    const admin=el('section',undefined,'staff-home-admin');admin.id='staff-home-admin';admin.append(el('h3','Manage the centre'));
+    const more=el('div',undefined,'staff-task-grid');more.append(
+      task('people','Practitioners','Invite, view and manage staff accounts and public profiles.','people'),
+      task('rooms','Consulting rooms','Add rooms and manage which rooms can be used.','room'),
+      task('bookings','Appointments','Make, change or cancel appointments for any practitioner.','booking'),
+      task('calendar','Centre calendar','See the schedules of all staff and rooms.','calendar'),
+      task('availability','Staff working hours','Review or set availability for a practitioner.','clock')
+    );admin.append(more);adminHome.append(admin);
+    const agenda=el('section',undefined,'staff-admin-agenda');agenda.id='staff-admin-agenda';adminHome.append(agenda);home.append(adminHome);
     controls.insertAdjacentElement('afterend',home);
     staffPanels={overview:home,calendar,bookings:booking,availability,people,rooms};staffNav=nav;
     booking.parentElement.classList.add('staff-planning');people.parentElement.classList.add('staff-planning');
@@ -155,6 +170,8 @@
     .staff-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;color:inherit}.staff-icon svg{width:100%;height:100%;display:block}.staff-app-navigation{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 14px;margin-bottom:8px}.staff-app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px;border:1px solid var(--line);background:var(--white);border-radius:18px;box-shadow:0 8px 30px #193b2f0b}.staff-nav-button{border:0;background:transparent;color:var(--ink);min-width:0;min-height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;transition:background .2s,transform .2s}.staff-nav-button .staff-icon{width:24px;height:24px}.staff-nav-button:hover{background:var(--surface)}.staff-nav-button[aria-current=page]{background:var(--green);color:#fff}.staff-nav-button:active{transform:scale(.97)}.staff-screen-title{font:650 clamp(23px,3vw,32px)/1.25 system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 14px;scroll-margin-top:110px}.staff-week-controls{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 18px}.staff-week-controls .calendar-toolbar{border:0;padding:14px 0}.staff-screen-hidden{display:none!important}.staff-planning{display:block!important}.staff-planning>.panel{max-width:100%;margin-bottom:18px}.staff-quick-actions{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 20px}.staff-quick-actions .button{min-height:46px}.staff-main .panel{border-radius:18px;box-shadow:0 8px 28px #193b2f08}.staff-main .panel h2,.staff-main .panel h3{font:650 clamp(20px,2.7vw,29px)/1.25 system-ui,sans-serif;letter-spacing:-.03em}.staff-main .workspace-intro h1{font:700 clamp(30px,4.4vw,48px)/1.15 system-ui,sans-serif;letter-spacing:-.04em}.staff-main .list-actions button{min-height:44px;gap:6px}.staff-main .list-actions .staff-icon{width:16px;height:16px}.staff-main .button-small{gap:6px}.staff-main .status.error{background:#fff0e8;color:#762e18}.staff-main .admin-section{margin-top:0;border-top:0;padding-top:0}.staff-main .admin-section>.section-heading{display:none}.staff-main #workspace-view:not([data-staff-tab=people]):not([data-staff-tab=rooms]) .admin-section{display:none}.staff-main .calendar-day.today{outline:2px solid #708e61;outline-offset:-2px}.staff-main .calendar-entry{transition:transform .2s,box-shadow .2s}.staff-main .calendar-entry:hover{transform:translateY(-2px);box-shadow:0 5px 12px #193b2f12}.staff-main .week-controls{flex-wrap:wrap}.staff-main .week-controls #staff-this-week{padding:8px 12px;min-height:44px}.staff-main .calendar-day .empty-state{font-size:11px;padding:10px 4px}.staff-main #staff-week-overview>.calendar-day{border-left:3px solid #78936e}.staff-main #staff-week-overview>.calendar-day:nth-child(2){border-left-color:#9b8269}.staff-main #staff-week-overview>.calendar-day:nth-child(3){border-left-color:#648b99}.staff-main #staff-week-overview>.calendar-day:nth-child(4){border-left-color:#9b86a7}.staff-main .privacy-note{margin-bottom:12px}.staff-main .privacy-note p{font-size:13px}.staff-main .field-grid label{font-size:13px}.staff-main .staff-screen-title:focus{outline:none}.staff-main .staff-planning .record-list{margin-top:22px}.staff-main .auth-panel .button{gap:10px}
     @media(max-width:900px){.staff-app-navigation{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:15;background:var(--white);padding:5px 7px calc(5px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -8px 28px #193b2f19}.staff-app-nav{border:0;padding:0;gap:3px;box-shadow:none;border-radius:0}.staff-nav-button{min-height:58px;font-size:10px;gap:4px}.staff-nav-button .staff-icon{width:22px;height:22px}.staff-main:has(#workspace-view:not([hidden])){padding-bottom:100px}.staff-screen-title{scroll-margin-top:15px}.staff-week-controls{padding:0 12px}.staff-quick-actions .button{flex:1;min-width:130px;font-size:12px;padding:10px}.staff-main .calendar-panel{padding:16px}.staff-main .calendar-day{min-height:80px}.staff-main .planning-grid>.panel{padding:20px}.staff-main .week-controls #staff-this-week{width:100%}}
     .staff-task-home{padding:0 0 28px}.staff-task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.staff-task-card{display:flex;align-items:center;gap:18px;text-align:left;min-height:116px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);transition:transform .2s,border-color .2s}.staff-task-card:hover{border-color:var(--accent);transform:translateY(-2px)}.staff-task-card:active{transform:scale(.99)}.staff-task-card>.staff-icon:first-child{width:49px;height:49px;padding:12px;border-radius:10px;background:var(--accent);color:var(--accent-ink)}.staff-task-card>.staff-icon:last-child{margin-left:auto;color:var(--muted);width:18px;height:18px}.staff-task-copy{display:grid;gap:5px;min-width:0}.staff-task-copy strong{font-size:18px;font-weight:800;line-height:1.25}.staff-task-copy small{color:var(--muted);font-size:13px;line-height:1.5}.staff-home-admin{margin-top:30px}.staff-home-admin h3{font-size:18px!important;font-weight:800}.staff-main .staff-app-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.staff-main .workspace-intro .eyebrow,.staff-main .panel>.eyebrow,.staff-main .calendar-panel .section-heading .eyebrow{display:none}.staff-main .privacy-note{font-size:11px;padding:10px 14px}.staff-extra{margin:16px 0 8px}.staff-extra summary{cursor:pointer;font-size:13px;font-weight:700;padding:10px 0}.staff-record-heading{margin:30px 0 8px!important;padding-top:18px;border-top:1px solid var(--line);font-size:19px!important}.staff-main .staff-record-heading+.record-list{margin-top:4px;border-top:0}.staff-main .staff-week-controls{margin-bottom:12px}.staff-main #workspace-view:not([data-staff-tab=calendar]) .staff-week-controls .filter-field{display:none}.staff-main .staff-task-home .muted{font-size:14px}.staff-main .staff-week-controls .calendar-toolbar{gap:10px}.staff-main .staff-task-home .staff-task-card:focus-visible{outline:2px solid var(--accent)}
+    .staff-main #workspace-view[data-staff-role=admin] .staff-app-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.staff-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:26px}.staff-admin-stat{display:flex;flex-direction:column;gap:6px;min-width:0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px}.staff-admin-stat>.staff-icon{color:var(--accent);width:23px;height:23px}.staff-admin-stat strong{font-size:30px;line-height:1.2;letter-spacing:-.04em}.staff-admin-stat small{color:var(--muted);font-size:12px;line-height:1.4}.staff-admin-agenda{margin-top:26px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px}.staff-admin-agenda h3{font-size:19px;letter-spacing:-.025em;font-weight:800}.staff-admin-agenda .list-actions{width:auto}.staff-admin-agenda .empty-state{padding:14px}.staff-admin-home .staff-home-admin{margin-top:0}
+    @media(max-width:640px){.staff-admin-summary{gap:7px}.staff-admin-stat{padding:12px 9px}.staff-admin-stat strong{font-size:25px}.staff-admin-stat small{font-size:10px}.staff-admin-stat>.staff-icon{width:19px;height:19px}}
     @media(max-width:640px){.staff-task-grid{grid-template-columns:1fr;gap:10px}.staff-task-card{padding:16px;min-height:85px;gap:12px}.staff-task-copy strong{font-size:16px}.staff-task-copy small{font-size:12px}.staff-task-card>.staff-icon:first-child{width:42px;height:42px;padding:10px}.staff-home-admin{margin-top:24px}.staff-main .workspace-intro{margin-bottom:12px}.staff-main .workspace-actions .button,.staff-main .workspace-actions .text-button{min-height:44px}.staff-main .staff-screen-title{margin:18px 0 8px}}
     @media(prefers-reduced-motion:reduce){.staff-task-card{transition:none}.staff-nav-button,.staff-main .calendar-entry{transition:none;transform:none!important}}
     @media print{.staff-app-navigation,.staff-quick-actions,.staff-week-controls,.staff-screen-title{display:none!important}}
@@ -165,7 +182,7 @@
   function showWorkspace(){
     $('login-view').hidden=true;$('password-view').hidden=true;$('workspace-view').hidden=false;$('team-admin').hidden=!isAdmin();
     document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!isAdmin());
-    $('user-label').textContent=state.demo?'Sample administrator':state.user.email;
+    $('user-label').textContent=(isAdmin()?'Centre administrator':'Practitioner')+' · '+(state.demo?'Demo account':state.user.email);
     $('demo-label').hidden=!state.demo;
     options('person-filter',state.people.filter(p=>p.active),isAdmin()?'All practitioners':null);options('room-filter',state.rooms.filter(r=>r.active),'All rooms');
     for(const prefix of ['window','event']){options(prefix+'-practitioner',state.people.filter(p=>p.active));options(prefix+'-room',state.rooms.filter(r=>r.active),prefix==='event'?'No room · absence/block only':null);$(prefix+'-practitioner').disabled=!isAdmin();if(!isAdmin())$(prefix+'-practitioner').value=state.member.practitioner_id;}
@@ -205,6 +222,22 @@
     if(!cancelled.length)history.append(el('p','No cancelled entries in this view.','empty-state'));
     for(const item of cancelled){listItem(history,item.title||'Cancelled appointment',personName(item.practitioner_id)+' · '+core.dayLabel(core.dateKey(item.starts_at))+' '+core.clock(item.starts_at)+'–'+core.clock(item.ends_at)+' · '+roomName(item.room_id));}
   }
+  function renderAdminHome(){
+    const summary=$('staff-admin-summary'),agenda=$('staff-admin-agenda');if(!summary||!agenda)return;
+    summary.replaceChildren();agenda.replaceChildren();if(!isAdmin())return;
+    const currentWeek=range().day===core.monday();
+    const bookings=state.events.filter(e=>e.status==='booked');
+    for(const [label,count,icon] of [['Active practitioners',state.people.filter(p=>p.active).length,'people'],['Active rooms',state.rooms.filter(r=>r.active).length,'room'],[currentWeek?'Bookings this week':'Bookings in selected week',bookings.length,'booking']]){
+      const card=el('div',undefined,'staff-admin-stat');card.append(staffIcon(icon),el('strong',String(count)),el('small',label));summary.append(card);
+    }
+    agenda.append(el('h3',currentWeek?'Today at the centre':'Selected week'));
+    const today=core.dateKey();
+    const upcoming=currentWeek?bookings.filter(e=>core.overlaps(e,{starts_at:core.dayStart(today),ends_at:core.dayStart(core.addDays(today,1))})):bookings;
+    upcoming.sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+    if(!upcoming.length)agenda.append(el('p',currentWeek?'No appointments scheduled for today.':'No appointments in this week.','empty-state'));
+    for(const e of upcoming.slice(0,5))listItem(agenda,personName(e.practitioner_id),core.dayLabel(core.dateKey(e.starts_at))+' · '+core.clock(e.starts_at)+'–'+core.clock(e.ends_at)+' · '+roomName(e.room_id));
+    const all=el('button',undefined,'button button-outline');all.type='button';all.append(staffIcon('calendar'),el('span','View centre calendar'));all.addEventListener('click',()=>selectStaffTab('calendar',true));agenda.append(all);
+  }
   function render(){
     const grid=$('week-calendar');grid.replaceChildren();const r=range(),events=filtered(state.events).filter(e=>e.status!=='cancelled'),windows=filtered(state.windows);
     for(let i=0;i<7;i++){const day=core.addDays(r.day,i),section=el('section',undefined,'calendar-day');if(day===core.dateKey())section.classList.add('today');section.append(el('h3',core.dayLabel(day)+(day===core.dateKey()?' · Today':''),'day-heading'));const items=[...windows.map(w=>({...w,kind:w.published?'available':'unpublished'})),...events.map(e=>({...e,kind:e.status}))].filter(e=>core.overlaps(e,{starts_at:core.dayStart(day),ends_at:core.dayStart(core.addDays(day,1))})).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!items.length)section.append(el('p','No calendar entries','empty-state'));items.forEach(item=>section.append(entry(item,item.kind)));grid.append(section);}
@@ -218,6 +251,7 @@
       const team=$('team-list');team.replaceChildren();state.people.forEach(p=>listItem(team,p.display_name,(p.profession||'Practitioner')+' · '+(p.active?'Active':'Inactive')+' · '+(p.published?'Public profile':'Unpublished profile'),[action(p.published?'Hide profile':'Publish profile',()=>save('isiyalo_practitioners',{published:!p.published},p.id)),action(p.active?'Deactivate':'Activate',()=>save('isiyalo_practitioners',{active:!p.active,published:p.active?false:p.published},p.id))]));if(!state.people.length)team.append(el('p','No practitioners yet. Use the form above to invite one.','empty-state'));
       const rooms=$('room-list');rooms.replaceChildren();state.rooms.forEach(r=>listItem(rooms,r.name,r.active?'Active room':'Inactive room',[action(r.active?'Deactivate':'Activate',()=>save('isiyalo_rooms',{active:!r.active},r.id))]));
     }
+    renderAdminHome();
     decorateStaffButtons($('workspace-view'));
     if(staffNav)selectStaffTab(staffTab);
   }
