@@ -26,6 +26,9 @@
   }
 
   const form = $('intake-form');
+  if (!form) return;
+  const requestedService = new URLSearchParams(location.search).get('service');
+  if (requestedService && [...$('service').options].some(o => o.value === requestedService)) $('service').value = requestedService;
   const config = window.ISIYALO_INTAKE || {};
   const ready = config.enabled === true && /^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/submit-isiyalo-intake$/.test(config.functionUrl || '');
   const panels = [...form.querySelectorAll('[data-step]')];
@@ -94,7 +97,7 @@
   function error(message) { $('form-error').textContent=message;$('form-error').hidden=false; }
   form.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validatePanel())step(Math.min(4,currentStep+1));}));
   form.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>step(Math.max(1,currentStep-1))));
-  document.querySelectorAll('[data-choice]').forEach(a=>a.addEventListener('click',event=>{if(busy){event.preventDefault();return;}if(completed)return;if(a.dataset.choice)$('service').value=a.dataset.choice;updateService();currentStep=1;panels.forEach((el,i)=>el.hidden=i!==0);$('step-label').textContent='Step 1 of 4 · Your service';form.querySelectorAll('.step-progress span').forEach((el,i)=>el.classList.toggle('active',i===0));}));
+  document.querySelectorAll('[data-choice]').forEach(a=>a.addEventListener('click',event=>{if(!a.getAttribute('href')?.startsWith('#'))return;if(busy){event.preventDefault();return;}if(completed)return;if(a.dataset.choice)$('service').value=a.dataset.choice;updateService();currentStep=1;panels.forEach((el,i)=>el.hidden=i!==0);$('step-label').textContent='Step 1 of 4 · Your service';form.querySelectorAll('.step-progress span').forEach((el,i)=>el.classList.toggle('active',i===0));}));
   $('service').addEventListener('change',updateService);
   $('method').addEventListener('change',updateContact);
   $('medication').addEventListener('change',updateClinical);$('previous-counselling').addEventListener('change',updateClinical);
