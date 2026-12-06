@@ -218,6 +218,33 @@
   $('room-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{if(!isAdmin())throw Error('Administrator access is required.');const name=$('room-name').value.trim();if(!name)throw Error('Enter a room name.');await save('isiyalo_rooms',{name,active:true});$('room-form').reset();});});
   $('demo-open').addEventListener('click',()=>{if(busy)return;++epoch;const day=core.monday();state={demo:true,user:{email:'Demo administrator'},member:{role:'admin'},people:[{id:'demo-a',display_name:'Sample practitioner A',profession:'Counselling · demonstration',active:true,published:true},{id:'demo-b',display_name:'Sample practitioner B',profession:'Psychology · demonstration',active:true,published:true}],rooms:[{id:'demo-room-1',name:'Sample room 1',active:true},{id:'demo-room-2',name:'Sample room 2',active:true}],windows:[],events:[]};for(let i=0;i<5;i++){for(const [person,room]of [['demo-a','demo-room-1'],['demo-b','demo-room-2']]){state.windows.push({id:crypto.randomUUID(),practitioner_id:person,room_id:room,starts_at:core.localToISO(core.addDays(day,i)+'T10:00'),ends_at:core.localToISO(core.addDays(day,i)+'T17:00'),published:true});}}state.events.push({id:crypto.randomUUID(),practitioner_id:'demo-a',room_id:'demo-room-1',starts_at:core.localToISO(day+'T11:00'),ends_at:core.localToISO(day+'T12:00'),status:'booked',title:'Sample appointment',private_note:'Demonstration only — no client record.'});$('week-date').value=day;showWorkspace();status('Demonstration workspace. All sample entries stay in memory and disappear when you leave.');});
   $('password-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const password=$('new-password').value;if(password.length<12||password!==$('confirm-password').value)throw Error('Use matching passwords with at least 12 characters.');const result=await setupClient().auth.updateUser({password});if(result.error)throw Error('Your password could not be set. Request a fresh invitation from the administrator.');$('password-form').reset();await load();});});
+  // Use the Xigazeni light/dark theme interaction, without storing staff data.
+  function setupStaffTheme(){
+    const root=document.documentElement;
+    let theme='dark';
+    try{const saved=localStorage.getItem('isiyalo-staff-theme');if(saved==='light'||saved==='dark')theme=saved;}catch(_){}
+    const toggle=el('button',undefined,'icon-button staff-theme-toggle');
+    toggle.id='staff-theme-toggle';toggle.type='button';
+    const moon='<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>';
+    const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>';
+    function apply(){
+      root.dataset.staffTheme=theme;
+      const icon=el('span',undefined,'staff-icon');icon.setAttribute('aria-hidden','true');
+      icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(theme==='dark'?sun:moon)+'</svg>';
+      toggle.replaceChildren(icon);
+      const label=theme==='dark'?'Switch to light mode':'Switch to dark mode';
+      toggle.setAttribute('aria-label',label);toggle.title=label;
+      const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#0c0e12':'#f8f8f5';
+    }
+    toggle.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('isiyalo-staff-theme',theme);}catch(_){}apply();});
+    document.querySelector('.header-inner').append(toggle);apply();
+    const back=document.querySelector('.back-link');if(back){back.textContent='Website';back.prepend(staffIcon('link'));}
+    const lead=$('login-view').querySelector('.lead');if(lead)lead.textContent='Manage appointments, working hours and consulting rooms in one simple workspace.';
+    const welcome=$('login-view').querySelector('h1');if(welcome){welcome.replaceChildren(document.createTextNode('Your work.'),document.createElement('br'),el('em','Made simpler.'));}
+    $('login-heading').textContent='Sign in';
+    $('demo-open').textContent='Try the demo';
+  }
+  setupStaffTheme();
   decorateStaffButtons();
   const fragment=new URLSearchParams(location.hash.slice(1)),token=fragment.get('token_hash'),type=fragment.get('type');
   if(token){history.replaceState(null,'',location.pathname);run(async()=>{if(type!=='invite')throw Error('Use the invitation supplied by your administrator.');const result=await setupClient().auth.verifyOtp({token_hash:token,type:'invite'});if(result.error)throw Error('This invitation is invalid or has expired. Contact your administrator.');$('login-view').hidden=true;$('password-view').hidden=false;$('new-password').focus();status('Invitation verified. Choose a private password to activate your login.');});}
