@@ -8,11 +8,127 @@
   const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);box.classList.toggle('error',error);};
   const personName=id=>state.people.find(p=>p.id===id)?.display_name||'Practitioner';
   const roomName=id=>state.rooms.find(r=>r.id===id)?.name||'No room';
-  function resetView(){++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
+  function resetView(){staffTab='overview';++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
   function setupClient(){if(client)return client;if(!config?.enabled||!window.supabase)throw Error('The staff connection is unavailable. Please contact the centre.');client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});const owner=client;client.auth.onAuthStateChange(event=>{if(client===owner&&event==='SIGNED_OUT'&&!state.demo){resetView();}});return client;}
   const range=()=>{const start=core.monday($('week-date').value||core.dateKey());return {day:start,start:core.dayStart(start),end:core.dayStart(core.addDays(start,7))};};
   function options(id,items,allLabel){const target=$(id),old=target.value;target.replaceChildren();if(allLabel){const o=el('option',allLabel);o.value='';target.append(o);}for(const item of items){const o=el('option',item.name||item.display_name);o.value=item.id;target.append(o);}if([...target.options].some(o=>o.value===old))target.value=old;}
   function defaultTimes(){const day=$('week-date').value;for(const prefix of ['window','event']){if(!$(`${prefix}-form`).dataset.editId){$(`${prefix}-start`).value=day+'T10:00';$(`${prefix}-end`).value=day+'T11:00';}}}
+
+  // Progressive presentation layer: existing forms, handlers, permissions and SDK stay intact.
+  const staffIcons={
+    home:'<path d="M3 10l9-7 9 7v10H3zM9 20v-7h6v7"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/>',
+    booking:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8m-8 4h8m-8 4 2 2 5-5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a5 5 0 0 0-3-4"/>',
+    room:'<path d="M4 21h16M6 21V3h12v18M14 12h.01"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 4L19 6"/>',
+    refresh:'<path d="M20 8a8 8 0 1 0 1 8M20 3v5h-5"/>',
+    logout:'<path d="M10 4H4v16h6m4-4 5-4-5-4m-5 4h10"/>',
+    edit:'<path d="m4 16 12-12 4 4L8 20H4zm10-10 4 4"/>',
+    cancel:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+    eye:'<path d="M2 12s3-6 10-6 10 6 10 6-3 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+    hide:'<path d="M3 3l18 18M2 12s3-6 10-6 10 6 10 6a15 15 0 0 1-3 3M15 18a12 12 0 0 1-3 0C5 18 2 12 2 12"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+    back:'<path d="m14 6-6 6 6 6"/>',next:'<path d="m10 6 6 6-6 6"/>',
+    link:'<path d="M7 17 17 7M7 7h10v10"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    history:'<path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2"/>'
+  };
+  function staffIcon(key){
+    const node=el('span',undefined,'staff-icon');
+    node.setAttribute('aria-hidden','true');
+    node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(staffIcons[key]||staffIcons.info)+'</svg>';
+    return node;
+  }
+  function buttonIcon(label,id){
+    const t=(label||'').toLowerCase();
+    if(id==='previous-week')return 'back';if(id==='next-week')return 'next';
+    if(/sign out/.test(t))return 'logout';if(/refresh/.test(t))return 'refresh';
+    if(/cancel|deactivate|clear/.test(t))return 'cancel';if(/edit/.test(t))return 'edit';
+    if(/unpublish|hide/.test(t))return 'hide';if(/publish|preview/.test(t))return 'eye';
+    if(/copy/.test(t))return 'copy';if(/add|create|invite/.test(t))return 'plus';
+    if(/sign in|password/.test(t))return 'lock';if(/week|date/.test(t))return 'calendar';
+    if(/activate|save/.test(t))return 'check';return 'next';
+  }
+  function decorateStaffButtons(root=document){
+    if(!root.querySelectorAll)return;
+    root.querySelectorAll('button').forEach(b=>{
+      if(b.querySelector('.staff-icon'))return;
+      const t=b.textContent.trim();const key=buttonIcon(t,b.id);
+      // Old arrow symbols are decorative; keep accessible names on icon-only controls.
+      b.querySelectorAll('[aria-hidden="true"]').forEach(n=>n.remove());
+      if(b.id==='previous-week'||b.id==='next-week')b.textContent='';
+      b.prepend(staffIcon(key));
+    });
+  }
+  let staffTab='overview',staffNav=null,staffPanels=null;
+  function selectStaffTab(tab,scroll=false){
+    if(!staffPanels||!staffNav)return;
+    if(!isAdmin()&&(tab==='people'||tab==='rooms'))tab='overview';
+    if(!Object.hasOwn(staffPanels,tab))tab='overview';
+    staffTab=tab;
+    const ws=$('workspace-view');
+    ws.dataset.staffTab=tab;
+    for(const [key,panel] of Object.entries(staffPanels))panel.classList.toggle('staff-screen-hidden',key!==tab);
+    const calendarTab=['overview','bookings','availability'].includes(tab);
+    $('staff-week-controls').hidden=!calendarTab;
+    for(const btn of staffNav.querySelectorAll('[data-staff-tab]')){
+      const active=btn.dataset.staffTab===tab;
+      btn.setAttribute('aria-current',active?'page':'false');
+      btn.hidden=!isAdmin()&&['people','rooms'].includes(btn.dataset.staffTab);
+    }
+    const heading=$('staff-screen-title');
+    const titles={overview:'Your week at a glance',bookings:'Appointments',availability:'Working hours',people:'Practitioners',rooms:'Consulting rooms'};
+    heading.textContent=titles[tab];
+    if(scroll){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+  }
+  function initFriendlyWorkspace(){
+    if(staffNav||!document.head||!document.querySelector||!document.createElement)return;
+    const ws=$('workspace-view'),calendar=$('week-calendar').closest('.calendar-panel'),booking=$('event-form').closest('.panel'),availability=$('window-form').closest('.panel'),people=$('invite-form').closest('.panel'),rooms=$('room-form').closest('.panel');
+    if(!ws||!calendar||!booking||!availability||!people||!rooms)return;
+    const toolbar=calendar.querySelector('.calendar-toolbar');
+    if(!toolbar)return;
+    const shell=el('div',undefined,'staff-app-navigation');
+    const nav=el('nav',undefined,'staff-app-nav');nav.setAttribute('aria-label','Staff workspace');
+    const links=[['overview','Overview','home'],['bookings','Bookings','booking'],['availability','Working hours','clock'],['people','Practitioners','people'],['rooms','Rooms','room']];
+    for(const [key,label,ico] of links){
+      const b=el('button',undefined,'staff-nav-button');b.type='button';b.dataset.staffTab=key;
+      b.append(staffIcon(ico),el('span',label));b.addEventListener('click',()=>selectStaffTab(key,true));nav.append(b);
+    }
+    shell.append(nav);const title=el('h2','Your week at a glance','staff-screen-title');title.id='staff-screen-title';title.tabIndex=-1;
+    const controls=el('div',undefined,'staff-week-controls');controls.id='staff-week-controls';controls.append(toolbar);
+    const privacy=ws.querySelector('.privacy-note');privacy.insertAdjacentElement('afterend',shell);shell.insertAdjacentElement('afterend',title);title.insertAdjacentElement('afterend',controls);
+    staffPanels={overview:calendar,bookings:booking,availability,people,rooms};staffNav=nav;
+    booking.parentElement.classList.add('staff-planning');people.parentElement.classList.add('staff-planning');
+    // Quick actions open the actual forms, not placeholder pages.
+    const quick=el('div',undefined,'staff-quick-actions');
+    for(const [key,label,ico] of [['bookings','Add a booking','plus'],['availability','Set working hours','clock']]){
+      const b=el('button',undefined,'button button-outline');b.type='button';b.append(staffIcon(ico),el('span',label));b.addEventListener('click',()=>selectStaffTab(key,true));quick.append(b);
+    }
+    calendar.insertBefore(quick,calendar.firstChild);
+    const labels={
+      'workspace-heading':'Staff dashboard','calendar-heading':'Weekly calendar','availability-heading':'Set your working hours','event-heading':'Add or manage bookings','admin-heading':'Manage the centre','team-heading':'Manage practitioners','rooms-heading':'Manage consulting rooms',
+      'login-heading':'Sign in','password-heading':'Create your password','demo-open':'Try the demo','refresh':'Refresh','logout':'Sign out',
+      'invite-submit':'Invite practitioner','copy-invitation':'Copy private link','password-submit':'Save password'
+    };
+    for(const [id,label] of Object.entries(labels)){const node=$(id);if(node)node.textContent=label;}
+    const changeLabel=(id,label)=>{const n=document.querySelector('label[for="'+id+'"]');if(n)n.textContent=label};
+    for(const [id,label] of [['week-date','Choose a week'],['window-start','Start date and time'],['window-end','End date and time'],['event-start','Start date and time'],['event-end','End date and time'],['event-status','Booking type'],['event-title','Booking name (optional)'],['event-note','Private note (optional)'],['invite-name','Full name'],['invite-email','Email address'],['invite-profession','Profession'],['room-name','Room name']])changeLabel(id,label);
+    const publishLabel=document.querySelector('label[for="window-published"] span');if(publishLabel)publishLabel.textContent='Show these working hours on the public website';
+    const texts=[[booking,'Create a booking or block time when you are unavailable. Use a short label; do not add clinical information.'],[availability,'Choose a practitioner, room and time. Tick the box to show availability to visitors.'],[people,'Invite a practitioner, then share their private activation link. Approve their profile before publishing it.'],[rooms,'Add rooms and control which rooms can be booked.']];
+    for(const [p,t] of texts){const n=p.querySelector('p.muted');if(n)n.textContent=t;}
+    const css=el('style');css.id='staff-friendly-ui';css.textContent=`
+    .staff-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;color:inherit}.staff-icon svg{width:100%;height:100%;display:block}.staff-app-navigation{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 14px;margin-bottom:8px}.staff-app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px;border:1px solid var(--line);background:var(--white);border-radius:18px;box-shadow:0 8px 30px #193b2f0b}.staff-nav-button{border:0;background:transparent;color:var(--ink);min-width:0;min-height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;transition:background .2s,transform .2s}.staff-nav-button .staff-icon{width:24px;height:24px}.staff-nav-button:hover{background:var(--surface)}.staff-nav-button[aria-current=page]{background:var(--green);color:#fff}.staff-nav-button:active{transform:scale(.97)}.staff-screen-title{font:650 clamp(23px,3vw,32px)/1.25 system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 14px;scroll-margin-top:110px}.staff-week-controls{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 18px}.staff-week-controls .calendar-toolbar{border:0;padding:14px 0}.staff-screen-hidden{display:none!important}.staff-planning{display:block!important}.staff-planning>.panel{max-width:100%;margin-bottom:18px}.staff-quick-actions{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 20px}.staff-quick-actions .button{min-height:46px}.staff-main .panel{border-radius:18px;box-shadow:0 8px 28px #193b2f08}.staff-main .panel h2,.staff-main .panel h3{font:650 clamp(20px,2.7vw,29px)/1.25 system-ui,sans-serif;letter-spacing:-.03em}.staff-main .workspace-intro h1{font:700 clamp(30px,4.4vw,48px)/1.15 system-ui,sans-serif;letter-spacing:-.04em}.staff-main .list-actions button{min-height:44px;gap:6px}.staff-main .list-actions .staff-icon{width:16px;height:16px}.staff-main .button-small{gap:6px}.staff-main .status.error{background:#fff0e8;color:#762e18}.staff-main .admin-section{margin-top:0;border-top:0;padding-top:0}.staff-main .admin-section>.section-heading{display:none}.staff-main #workspace-view:not([data-staff-tab=people]):not([data-staff-tab=rooms]) .admin-section{display:none}.staff-main .calendar-day.today{outline:2px solid #708e61;outline-offset:-2px}.staff-main .calendar-entry{transition:transform .2s,box-shadow .2s}.staff-main .calendar-entry:hover{transform:translateY(-2px);box-shadow:0 5px 12px #193b2f12}.staff-main .week-controls{flex-wrap:wrap}.staff-main .week-controls #staff-this-week{padding:8px 12px;min-height:44px}.staff-main .calendar-day .empty-state{font-size:11px;padding:10px 4px}.staff-main #staff-week-overview>.calendar-day{border-left:3px solid #78936e}.staff-main #staff-week-overview>.calendar-day:nth-child(2){border-left-color:#9b8269}.staff-main #staff-week-overview>.calendar-day:nth-child(3){border-left-color:#648b99}.staff-main #staff-week-overview>.calendar-day:nth-child(4){border-left-color:#9b86a7}.staff-main .privacy-note{margin-bottom:12px}.staff-main .privacy-note p{font-size:13px}.staff-main .field-grid label{font-size:13px}.staff-main .staff-screen-title:focus{outline:none}.staff-main .staff-planning .record-list{margin-top:22px}.staff-main .auth-panel .button{gap:10px}
+    @media(max-width:900px){.staff-app-navigation{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:15;background:var(--white);padding:5px 7px calc(5px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -8px 28px #193b2f19}.staff-app-nav{border:0;padding:0;gap:3px;box-shadow:none;border-radius:0}.staff-nav-button{min-height:58px;font-size:10px;gap:4px}.staff-nav-button .staff-icon{width:22px;height:22px}.staff-main:has(#workspace-view:not([hidden])){padding-bottom:100px}.staff-screen-title{scroll-margin-top:15px}.staff-week-controls{padding:0 12px}.staff-quick-actions .button{flex:1;min-width:130px;font-size:12px;padding:10px}.staff-main .calendar-panel{padding:16px}.staff-main .calendar-day{min-height:80px}.staff-main .planning-grid>.panel{padding:20px}.staff-main .week-controls #staff-this-week{width:100%}}
+    @media(prefers-reduced-motion:reduce){.staff-nav-button,.staff-main .calendar-entry{transition:none;transform:none!important}}
+    @media print{.staff-app-navigation,.staff-quick-actions,.staff-week-controls,.staff-screen-title{display:none!important}}
+    `;document.head.append(css);
+    decorateStaffButtons();
+  }
+
   function showWorkspace(){
     $('login-view').hidden=true;$('password-view').hidden=true;$('workspace-view').hidden=false;$('team-admin').hidden=!isAdmin();
     document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!isAdmin());
@@ -21,13 +137,13 @@
     options('person-filter',state.people.filter(p=>p.active),isAdmin()?'All practitioners':null);options('room-filter',state.rooms.filter(r=>r.active),'All rooms');
     for(const prefix of ['window','event']){options(prefix+'-practitioner',state.people.filter(p=>p.active));options(prefix+'-room',state.rooms.filter(r=>r.active),prefix==='event'?'No room · absence/block only':null);$(prefix+'-practitioner').disabled=!isAdmin();if(!isAdmin())$(prefix+'-practitioner').value=state.member.practitioner_id;}
     if(!isAdmin())$('person-filter').value=state.member.practitioner_id;
-    defaultTimes();render();
+    initFriendlyWorkspace();selectStaffTab(staffTab);defaultTimes();render();
   }
   function filtered(rows){const r=range();return rows.filter(item=>core.overlaps(item,{starts_at:r.start,ends_at:r.end})&&(!$('person-filter').value||item.practitioner_id===$('person-filter').value)&&(!$('room-filter').value||item.room_id===$('room-filter').value));}
-  function entry(item,kind){const node=el('div',undefined,'calendar-entry '+kind);node.append(el('span',core.clock(item.starts_at)+'–'+core.clock(item.ends_at),'calendar-time'));node.append(el('strong',personName(item.practitioner_id),'calendar-practitioner'));node.append(el('span',roomName(item.room_id),'calendar-room'));node.append(el('span',kind==='available'?'Published offered hours':kind==='unpublished'?'Unpublished hours':item.status==='blocked'?'Unavailable / blocked':'Booked','calendar-detail'));return node;}
-  function action(label,fn){const b=el('button',label,'button button-small');b.type='button';b.addEventListener('click',()=>run(fn));return b;}
+  function entry(item,kind){const node=el('div',undefined,'calendar-entry '+kind);node.append(el('span',core.clock(item.starts_at)+'–'+core.clock(item.ends_at),'calendar-time'));node.append(el('strong',personName(item.practitioner_id),'calendar-practitioner'));node.append(el('span',roomName(item.room_id),'calendar-room'));node.append(el('span',kind==='available'?'Public availability':kind==='unpublished'?'Private working hours':item.status==='blocked'?'Unavailable / blocked':'Booked','calendar-detail'));return node;}
+  function action(label,fn){const b=el('button',label,'button button-small');b.type='button';b.prepend(staffIcon(buttonIcon(label)));b.addEventListener('click',()=>run(fn));return b;}
   function listItem(parent,title,detail,buttons=[]){const row=el('div',undefined,'list-item'),copy=el('div',undefined,'list-copy');copy.append(el('strong',title),el('p',detail));row.append(copy);const actions=el('div',undefined,'list-actions');buttons.forEach(b=>actions.append(b));row.append(actions);parent.append(row);}
-  function edit(item,type){const form=$(type+'-form');form.dataset.editId=item.id;$(type+'-practitioner').value=item.practitioner_id;$(type+'-room').value=item.room_id||'';$(type+'-start').value=core.localInput(item.starts_at);$(type+'-end').value=core.localInput(item.ends_at);if(type==='window')$('window-published').checked=item.published;else{$('event-status').value=item.status;$('event-title').value=item.title||'';$('event-note').value=item.private_note||'';}form.scrollIntoView({block:'start',behavior:'smooth'});$(type+'-start').focus();status('Editing '+(type==='window'?'offered hours':'calendar entry')+'. Save the form to apply your changes.');}
+  function edit(item,type){const form=$(type+'-form');form.dataset.editId=item.id;$(type+'-practitioner').value=item.practitioner_id;$(type+'-room').value=item.room_id||'';$(type+'-start').value=core.localInput(item.starts_at);$(type+'-end').value=core.localInput(item.ends_at);if(type==='window')$('window-published').checked=item.published;else{$('event-status').value=item.status;$('event-title').value=item.title||'';$('event-note').value=item.private_note||'';}selectStaffTab(type==='window'?'availability':'bookings');form.scrollIntoView({block:'start',behavior:'smooth'});$(type+'-start').focus();status('Editing '+(type==='window'?'offered hours':'calendar entry')+'. Save the form to apply your changes.');}
   // Weekly overview and cancellation history use only the already-authorised in-memory rows.
   // Nothing is persisted or requested from another practitioner's calendar.
   function renderOverview(events,windows,cancelled){
@@ -58,17 +174,19 @@
   }
   function render(){
     const grid=$('week-calendar');grid.replaceChildren();const r=range(),events=filtered(state.events).filter(e=>e.status!=='cancelled'),windows=filtered(state.windows);
-    for(let i=0;i<7;i++){const day=core.addDays(r.day,i),section=el('section',undefined,'calendar-day');section.append(el('h3',core.dayLabel(day),'day-heading'));const items=[...windows.map(w=>({...w,kind:w.published?'available':'unpublished'})),...events.map(e=>({...e,kind:e.status}))].filter(e=>core.overlaps(e,{starts_at:core.dayStart(day),ends_at:core.dayStart(core.addDays(day,1))})).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!items.length)section.append(el('p','No calendar entries','empty-state'));items.forEach(item=>section.append(entry(item,item.kind)));grid.append(section);}
+    for(let i=0;i<7;i++){const day=core.addDays(r.day,i),section=el('section',undefined,'calendar-day');if(day===core.dateKey())section.classList.add('today');section.append(el('h3',core.dayLabel(day)+(day===core.dateKey()?' · Today':''),'day-heading'));const items=[...windows.map(w=>({...w,kind:w.published?'available':'unpublished'})),...events.map(e=>({...e,kind:e.status}))].filter(e=>core.overlaps(e,{starts_at:core.dayStart(day),ends_at:core.dayStart(core.addDays(day,1))})).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!items.length)section.append(el('p','No calendar entries','empty-state'));items.forEach(item=>section.append(entry(item,item.kind)));grid.append(section);}
     renderOverview(events,windows,filtered(state.events).filter(e=>e.status==='cancelled'));
     $('calendar-summary').textContent=`${events.filter(e=>e.status==='booked').length} bookings · ${windows.length} offered windows · South African time (SAST). Bookings and blocks override offered hours.`;
     const eventList=$('event-list'),windowList=$('window-list');eventList.replaceChildren();windowList.replaceChildren();
     for(const item of events){listItem(eventList,item.title||'Private appointment',`${personName(item.practitioner_id)} · ${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)}`+(item.private_note?' · '+item.private_note:''),[action('Edit',()=>edit(item,'event')),action('Cancel entry',()=>save('isiyalo_calendar_events',{status:'cancelled'},item.id))]);}
     for(const item of windows){listItem(windowList,personName(item.practitioner_id),`${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)} · ${item.published?'Published':'Unpublished'}`,[action('Edit',()=>edit(item,'window')),action(item.published?'Unpublish':'Publish',()=>save('isiyalo_availability_windows',{published:!item.published},item.id))]);}
-    if(!events.length)eventList.append(el('p','No active bookings or blocks in this week.','empty-state'));if(!windows.length)windowList.append(el('p','Add offered hours to publish availability.','empty-state'));
+    if(!events.length)eventList.append(el('p','No bookings or blocked times this week.','empty-state'));if(!windows.length)windowList.append(el('p','No working hours yet. Add some using the form above.','empty-state'));
     if(isAdmin()){
-      const team=$('team-list');team.replaceChildren();state.people.forEach(p=>listItem(team,p.display_name,(p.profession||'Practitioner')+' · '+(p.active?'Active':'Inactive')+' · '+(p.published?'Public profile':'Unpublished profile'),[action(p.published?'Hide profile':'Publish profile',()=>save('isiyalo_practitioners',{published:!p.published},p.id)),action(p.active?'Deactivate':'Activate',()=>save('isiyalo_practitioners',{active:!p.active,published:p.active?false:p.published},p.id))]));if(!state.people.length)team.append(el('p','Create the first practitioner invitation below.','empty-state'));
+      const team=$('team-list');team.replaceChildren();state.people.forEach(p=>listItem(team,p.display_name,(p.profession||'Practitioner')+' · '+(p.active?'Active':'Inactive')+' · '+(p.published?'Public profile':'Unpublished profile'),[action(p.published?'Hide profile':'Publish profile',()=>save('isiyalo_practitioners',{published:!p.published},p.id)),action(p.active?'Deactivate':'Activate',()=>save('isiyalo_practitioners',{active:!p.active,published:p.active?false:p.published},p.id))]));if(!state.people.length)team.append(el('p','No practitioners yet. Use the form above to invite one.','empty-state'));
       const rooms=$('room-list');rooms.replaceChildren();state.rooms.forEach(r=>listItem(rooms,r.name,r.active?'Active room':'Inactive room',[action(r.active?'Deactivate':'Activate',()=>save('isiyalo_rooms',{active:!r.active},r.id))]));
     }
+    decorateStaffButtons($('workspace-view'));
+    if(staffNav)selectStaffTab(staffTab);
   }
   async function loadData(){
     const current=++epoch;if(state.demo){showWorkspace();return;}
@@ -100,6 +218,7 @@
   $('room-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{if(!isAdmin())throw Error('Administrator access is required.');const name=$('room-name').value.trim();if(!name)throw Error('Enter a room name.');await save('isiyalo_rooms',{name,active:true});$('room-form').reset();});});
   $('demo-open').addEventListener('click',()=>{if(busy)return;++epoch;const day=core.monday();state={demo:true,user:{email:'Demo administrator'},member:{role:'admin'},people:[{id:'demo-a',display_name:'Sample practitioner A',profession:'Counselling · demonstration',active:true,published:true},{id:'demo-b',display_name:'Sample practitioner B',profession:'Psychology · demonstration',active:true,published:true}],rooms:[{id:'demo-room-1',name:'Sample room 1',active:true},{id:'demo-room-2',name:'Sample room 2',active:true}],windows:[],events:[]};for(let i=0;i<5;i++){for(const [person,room]of [['demo-a','demo-room-1'],['demo-b','demo-room-2']]){state.windows.push({id:crypto.randomUUID(),practitioner_id:person,room_id:room,starts_at:core.localToISO(core.addDays(day,i)+'T10:00'),ends_at:core.localToISO(core.addDays(day,i)+'T17:00'),published:true});}}state.events.push({id:crypto.randomUUID(),practitioner_id:'demo-a',room_id:'demo-room-1',starts_at:core.localToISO(day+'T11:00'),ends_at:core.localToISO(day+'T12:00'),status:'booked',title:'Sample appointment',private_note:'Demonstration only — no client record.'});$('week-date').value=day;showWorkspace();status('Demonstration workspace. All sample entries stay in memory and disappear when you leave.');});
   $('password-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const password=$('new-password').value;if(password.length<12||password!==$('confirm-password').value)throw Error('Use matching passwords with at least 12 characters.');const result=await setupClient().auth.updateUser({password});if(result.error)throw Error('Your password could not be set. Request a fresh invitation from the administrator.');$('password-form').reset();await load();});});
+  decorateStaffButtons();
   const fragment=new URLSearchParams(location.hash.slice(1)),token=fragment.get('token_hash'),type=fragment.get('type');
   if(token){history.replaceState(null,'',location.pathname);run(async()=>{if(type!=='invite')throw Error('Use the invitation supplied by your administrator.');const result=await setupClient().auth.verifyOtp({token_hash:token,type:'invite'});if(result.error)throw Error('This invitation is invalid or has expired. Contact your administrator.');$('login-view').hidden=true;$('password-view').hidden=false;$('new-password').focus();status('Invitation verified. Choose a private password to activate your login.');});}
 })();
