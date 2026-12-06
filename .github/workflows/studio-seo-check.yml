@@ -23,6 +23,8 @@ on:
       - 'previews/**/*.css'
       - 'previews/**/*.js'
       - 'integrations/isiyalo-intake/**'
+      - 'integrations/isiyalo-calendar/**'
+      - 'tests/isiyalo-*.test.cjs'
       - '.github/workflows/studio-seo-check.yml'
   pull_request:
     paths:
@@ -45,6 +47,8 @@ on:
       - 'previews/**/*.css'
       - 'previews/**/*.js'
       - 'integrations/isiyalo-intake/**'
+      - 'integrations/isiyalo-calendar/**'
+      - 'tests/isiyalo-*.test.cjs'
       - '.github/workflows/studio-seo-check.yml'
 
 permissions:
@@ -73,6 +77,11 @@ jobs:
           node --check previews/marmalade-reef/menu-book.js
           node --check previews/isiyalo/site.js
           node --check previews/isiyalo/visual-motion.js
+          node --check previews/isiyalo/staff.js
+          node --check previews/isiyalo/calendar-core.js
+          node --check previews/isiyalo/availability.js
+          node --test tests/isiyalo-*.test.cjs
+          node --test integrations/isiyalo-calendar/tests/*.test.mjs
           node --check previews/isiyalo/intake-config.js
           node --test integrations/isiyalo-intake/tests/*.test.mjs
           node --test tests/studio-*.test.cjs

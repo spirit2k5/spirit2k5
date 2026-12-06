@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#193b2f">
+  <title>Staff calendar | Isiyalo Wellness Centre</title>
+  <link rel="stylesheet" href="staff.css">
+  <script src="calendar-config.js" defer></script>
+  <script src="vendor/supabase.min.js" defer></script>
+  <script src="calendar-core.js" defer></script>
+  <script src="staff.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <header class="staff-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Isiyalo Wellness Centre home"><img src="assets/isiyalo-official-logo.png" width="108" height="80" alt="Isiyalo Wellness Centre"></a>
+      <div class="header-title"><span class="eyebrow">Isiyalo Wellness Centre</span><strong>The staff workspace.</strong></div>
+      <a class="back-link" href="index.html"><span aria-hidden="true">↗</span> Back to the website</a>
+    </div>
+  </header>
+  <main id="main" class="staff-main">
+    <p id="staff-status" class="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+
+    <section id="login-view" class="auth-layout" aria-labelledby="login-heading">
+      <div class="welcome-copy">
+        <p class="eyebrow">Space for your practice</p>
+        <h1>More time<br>for <em>care.</em></h1>
+        <p class="lead">A shared place to plan your availability, manage your calendar and make room for the people you support.</p>
+        <div class="welcome-detail"><span aria-hidden="true">✧</span><p>Practitioners manage their own schedules. Centre administrators bring the room calendars together.</p></div>
+      </div>
+      <div class="panel auth-panel">
+        <p class="eyebrow">Authorised staff</p>
+        <h2 id="login-heading">Welcome back.</h2>
+        <p class="muted">Sign in with the account created by the centre administrator.</p>
+        <form id="login-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button id="login-submit" class="button full-width" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="fine-print">Need access or help signing in? Contact your centre administrator. Practitioner accounts are created by the centre.</p>
+        <div class="demo-intro"><p class="eyebrow">Take a look around</p><p>Explore the workspace using clearly labelled sample data.</p><button id="demo-open" class="button button-outline full-width" type="button">Open preview with sample data</button><p class="fine-print">The preview does not sign you in or use real accounts or appointment records.</p></div>
+      </div>
+    </section>
+
+    <section id="password-view" class="panel password-panel" aria-labelledby="password-heading" hidden>
+      <p class="eyebrow">Your staff account</p>
+      <h1 id="password-heading">Make yourself at home.</h1>
+      <p>Set a password for your account to continue to the staff workspace.</p>
+      <form id="password-form">
+        <label for="new-password">New password</label>
+        <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" required aria-describedby="password-help">
+        <p id="password-help" class="fine-print">Use at least 12 characters.</p>
+        <label for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+        <button id="password-submit" class="button" type="submit">Save password <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <section id="workspace-view" aria-labelledby="workspace-heading" hidden>
+      <div class="workspace-intro">
+        <div><p class="eyebrow">Your time, thoughtfully planned</p><h1 id="workspace-heading">Room to <em>care.</em></h1><p id="user-label" class="muted"></p><span id="demo-label" class="demo-badge" hidden>Preview · sample data</span></div>
+        <div class="workspace-actions"><button id="refresh" class="button button-outline" type="button">Refresh calendar</button><button id="logout" class="text-button" type="button">Sign out</button></div>
+      </div>
+      <div class="privacy-note"><span aria-hidden="true">✧</span><p>This workspace is for authorised staff. Appointment details stay private. The public schedule shows only <strong>Available</strong> or <strong>Booked</strong>.</p></div>
+
+      <section class="panel calendar-panel" aria-labelledby="calendar-heading">
+        <div class="section-heading"><div><p class="eyebrow">The week ahead</p><h2 id="calendar-heading">A clear view of your time.</h2></div><span class="timezone">South African time · SAST</span></div>
+        <div class="calendar-toolbar">
+          <div class="week-controls"><button id="previous-week" class="icon-button" type="button" aria-label="Previous week">←</button><div><label for="week-date">Week containing</label><input id="week-date" type="date" required></div><button id="next-week" class="icon-button" type="button" aria-label="Next week">→</button></div>
+          <div class="filter-field admin-only"><label for="person-filter">Practitioner</label><select id="person-filter"><option value="">All practitioners</option></select></div>
+          <div class="filter-field"><label for="room-filter">Room</label><select id="room-filter"><option value="">All rooms</option></select></div>
+        </div>
+        <div class="calendar-meta"><p id="calendar-summary" aria-live="polite"></p><div class="calendar-legend" aria-label="Calendar key"><span><i class="legend-dot available" aria-hidden="true"></i>Available</span><span><i class="legend-dot booked" aria-hidden="true"></i>Booked</span><span><i class="legend-dot blocked" aria-hidden="true"></i>Blocked</span></div></div>
+        <div id="week-calendar" class="week-calendar" role="region" aria-label="Weekly staff calendar" tabindex="-1"><p class="empty-state">Your weekly schedule will appear here.</p></div>
+      </section>
+
+      <div class="planning-grid">
+        <section class="panel" aria-labelledby="availability-heading">
+          <p class="eyebrow">Make room</p><h2 id="availability-heading">Your availability.</h2><p class="muted">Add a time window when you can see clients. Publish it when you are ready for it to appear on the public schedule.</p>
+          <form id="window-form">
+            <div class="field-grid"><div class="admin-only"><label for="window-practitioner">Practitioner</label><select id="window-practitioner" required></select></div><div><label for="window-room">Room</label><select id="window-room" required></select></div><div><label for="window-start">Starts</label><input id="window-start" type="datetime-local" required></div><div><label for="window-end">Ends</label><input id="window-end" type="datetime-local" required></div></div>
+            <label class="check-label" for="window-published"><input id="window-published" type="checkbox"><span>Publish this availability on the public schedule</span></label>
+            <button class="button" type="submit">Add availability <span aria-hidden="true">+</span></button>
+          </form>
+          <div id="window-list" class="record-list" aria-label="Availability windows"></div>
+        </section>
+        <section class="panel" aria-labelledby="event-heading">
+          <p class="eyebrow">Keep your time protected</p><h2 id="event-heading">Bookings &amp; blocks.</h2><p class="muted">Record an appointment or protect time for other commitments. Private labels and notes appear only in the staff workspace.</p>
+          <form id="event-form">
+            <div class="field-grid"><div class="admin-only"><label for="event-practitioner">Practitioner</label><select id="event-practitioner" required></select></div><div><label for="event-room">Room</label><select id="event-room" required></select></div><div><label for="event-start">Starts</label><input id="event-start" type="datetime-local" required></div><div><label for="event-end">Ends</label><input id="event-end" type="datetime-local" required></div></div>
+            <label for="event-status">Type</label><select id="event-status"><option value="booked">Booked appointment</option><option value="blocked">Blocked time</option></select>
+            <label for="event-title">Private label <span class="optional">(optional)</span></label><input id="event-title" maxlength="120" autocomplete="off" aria-describedby="event-title-help"><p id="event-title-help" class="fine-print">Keep labels brief. Avoid including sensitive clinical information.</p>
+            <label for="event-note">Private note <span class="optional">(optional)</span></label><textarea id="event-note" maxlength="500" rows="3"></textarea>
+            <button class="button" type="submit">Add to calendar <span aria-hidden="true">+</span></button>
+          </form>
+          <div id="event-list" class="record-list" aria-label="Bookings and blocked times"></div>
+        </section>
+      </div>
+
+      <section id="team-admin" class="admin-section" aria-labelledby="admin-heading" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Centre administration</p><h2 id="admin-heading">The people. The space.</h2></div><span class="pill">Administrator</span></div>
+        <div class="planning-grid">
+          <section class="panel" aria-labelledby="team-heading"><h3 id="team-heading">Bring your team together.</h3><p class="muted">Create an invitation for a practitioner to set up their own staff access.</p>
+            <form id="invite-form"><label for="invite-name">Practitioner’s full name</label><input id="invite-name" autocomplete="name" maxlength="120" required><label for="invite-email">Practitioner’s email address</label><input id="invite-email" type="email" autocomplete="email" maxlength="254" required><label for="invite-profession">Profession or service</label><input id="invite-profession" maxlength="120" required><button id="invite-submit" class="button" type="submit">Create practitioner invitation <span aria-hidden="true">→</span></button></form>
+            <div id="invitation-result" class="invitation-result" hidden><label for="invitation-link">Private invitation link</label><input id="invitation-link" readonly autocomplete="off"><p class="fine-print">Share this link directly with the intended practitioner.</p><button id="copy-invitation" class="button button-outline" type="button">Copy invitation link</button></div>
+            <div id="team-list" class="record-list" aria-label="Centre practitioners"></div>
+          </section>
+          <section class="panel" aria-labelledby="rooms-heading"><h3 id="rooms-heading">A place for every session.</h3><p class="muted">Manage the consulting rooms used by your team.</p><form id="room-form"><label for="room-name">Room name</label><input id="room-name" maxlength="80" placeholder="For example, Consulting Room 1" required><button class="button" type="submit">Add room <span aria-hidden="true">+</span></button></form><div id="room-list" class="record-list" aria-label="Consulting rooms"></div></section>
+        </div>
+      </section>
+    </section>
+    <noscript><p class="status">JavaScript is needed to use the staff workspace. Contact the centre administrator for help.</p></noscript>
+  </main>
+  <footer class="staff-footer"><span>Isiyalo Wellness Centre</span><a href="index.html">Rooted in community. Guided by care. <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>
