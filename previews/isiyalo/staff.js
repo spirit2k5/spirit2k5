@@ -69,7 +69,9 @@
     if(!staffPanels||!staffNav)return;
     if(!isAdmin()&&(tab==='people'||tab==='rooms'))tab='overview';
     if(!Object.hasOwn(staffPanels,tab))tab='overview';
+    const resetFilters=staffTab==='calendar'&&tab!=='calendar';
     staffTab=tab;
+    if(resetFilters){if(isAdmin())$('person-filter').value='';$('room-filter').value='';}
     const ws=$('workspace-view');
     ws.dataset.staffTab=tab;
     for(const [key,panel] of Object.entries(staffPanels))panel.classList.toggle('staff-screen-hidden',key!==tab);
@@ -85,6 +87,7 @@
     heading.textContent=titles[tab];
     if($('staff-home-admin'))$('staff-home-admin').hidden=!isAdmin();
     if($('staff-home-subtitle'))$('staff-home-subtitle').textContent=state.demo?'You are using sample data. Nothing here changes real bookings.':'Choose an option below to get started.';
+    if(resetFilters)render();
     if(scroll){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
   }
   function initFriendlyWorkspace(){
@@ -173,7 +176,7 @@
   function entry(item,kind){const node=el('div',undefined,'calendar-entry '+kind);node.append(el('span',core.clock(item.starts_at)+'–'+core.clock(item.ends_at),'calendar-time'));node.append(el('strong',personName(item.practitioner_id),'calendar-practitioner'));node.append(el('span',roomName(item.room_id),'calendar-room'));node.append(el('span',kind==='available'?'Public availability':kind==='unpublished'?'Private working hours':item.status==='blocked'?'Unavailable / blocked':'Booked','calendar-detail'));return node;}
   function action(label,fn){const b=el('button',label,'button button-small');b.type='button';b.prepend(staffIcon(buttonIcon(label)));b.addEventListener('click',()=>run(fn));return b;}
   function listItem(parent,title,detail,buttons=[]){const row=el('div',undefined,'list-item'),copy=el('div',undefined,'list-copy');copy.append(el('strong',title),el('p',detail));row.append(copy);const actions=el('div',undefined,'list-actions');buttons.forEach(b=>actions.append(b));row.append(actions);parent.append(row);}
-  function edit(item,type){const form=$(type+'-form');form.dataset.editId=item.id;$(type+'-practitioner').value=item.practitioner_id;$(type+'-room').value=item.room_id||'';$(type+'-start').value=core.localInput(item.starts_at);$(type+'-end').value=core.localInput(item.ends_at);if(type==='window')$('window-published').checked=item.published;else{$('event-status').value=item.status;$('event-title').value=item.title||'';$('event-note').value=item.private_note||'';}selectStaffTab(type==='window'?'availability':'bookings');form.scrollIntoView({block:'start',behavior:'smooth'});$(type+'-start').focus();status('Editing '+(type==='window'?'offered hours':'calendar entry')+'. Save the form to apply your changes.');}
+  function edit(item,type){const form=$(type+'-form');form.dataset.editId=item.id;$(type+'-practitioner').value=item.practitioner_id;$(type+'-room').value=item.room_id||'';$(type+'-start').value=core.localInput(item.starts_at);$(type+'-end').value=core.localInput(item.ends_at);if(type==='window')$('window-published').checked=item.published;else{$('event-status').value=item.status;$('event-title').value=item.title||'';$('event-note').value=item.private_note||'';const extra=$('event-note').closest('details');if(extra)extra.open=Boolean(item.private_note);}selectStaffTab(type==='window'?'availability':'bookings');form.scrollIntoView({block:'start',behavior:'smooth'});$(type+'-start').focus();status('Editing '+(type==='window'?'offered hours':'calendar entry')+'. Save the form to apply your changes.');}
   // Weekly overview and cancellation history use only the already-authorised in-memory rows.
   // Nothing is persisted or requested from another practitioner's calendar.
   function renderOverview(events,windows,cancelled){
