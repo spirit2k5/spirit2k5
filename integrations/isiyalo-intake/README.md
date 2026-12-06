@@ -6,7 +6,7 @@ No Supabase project is linked. The visible connection listed FareMap and XIGAZEN
 
 - `schema.sql`: additive intake table with RLS; no anonymous table privileges or client writes. Staff SELECT requires a current Auth session, verified non-anonymous account, and authoritative `auth.users.raw_app_meta_data.isiyalo_staff = true`. The authorization helper is in a non-exposed private schema with a fixed empty search path; no user-editable metadata is trusted. Service-role credentials remain exclusively on the server.
 - `supabase/functions/submit-isiyalo-intake/`: bounded, validated, write-only public request handler using built-in server credentials. It stores exact consent and owner-supplied appointment-policy snapshots with signature date and server acceptance time. An unpredictable client UUID makes retries idempotent; a changed payload cannot reuse an existing receipt. It never returns clinical answers.
-- Full clinical intake and the supplied treatment-consent statement apply only to Tsholofelo counselling. Other providers receive a contact enquiry with a distinct administrative consent, not the Tsholofelo clinical consent. Clients under 18 are directed to contact the centre for the appropriate guardian consent rather than signing the adult form.
+- Full clinical intake and the supplied treatment-consent statement apply only to counselling provided by Isiyalo Wellness Centre. Other services receive a contact enquiry with a distinct administrative consent. Clients under 18 are directed to contact the centre for the appropriate guardian consent rather than signing the adult form.
 - No external messages, analytics, patient accounts, payment links or booking calendars. Receipt means the enquiry was stored; it does not confirm an appointment or payment.
 
 ## Frontend contract
@@ -18,7 +18,7 @@ Required fields:
 ```json
 {
   "submissionId": "a fresh crypto.randomUUID() UUID v4",
-  "provider": "tsholofelo",
+  "provider": "isiyalo",
   "service": "counselling",
   "fullName": "Client full name",
   "dateOfBirth": "1990-01-01",
@@ -26,7 +26,7 @@ Required fields:
   "email": "",
   "preferredContact": "whatsapp",
   "consent": true,
-  "consentVersion": "tsholofelo-consent-2026-12-04-v1",
+  "consentVersion": "isiyalo-counselling-consent-2026-12-06-v2",
   "termsAccepted": true,
   "policyVersion": "2026-12-04-v1",
   "signatureName": "Client full name",
@@ -39,13 +39,12 @@ Provider/service mappings are authoritative in `validation.mjs`:
 
 | Provider | Service values |
 | --- | --- |
-| `tsholofelo` | `counselling` |
 | `umusa` | `mediation`, `parenting-plan`, `voice-of-child` |
-| `isiyalo` | `clinical-psychology`, `practicecare`, `room-hire`, `community`, `workshops` |
+| `isiyalo` | `counselling`, `clinical-psychology`, `practicecare`, `room-hire`, `community`, `workshops` |
 
 Preferred contact is `whatsapp`, `call` or `email`; its matching phone/email field must be supplied. All requests may include `enquiry` (max 2000 characters; instruct nonclinical enquirers not to include medical or confidential details). Contact-only requests must omit clinical fields or send empty strings/empty challenge array. Their `consentVersion` must be `contact-request-2026-12-04-v1`.
 
-Optional Tsholofelo-only fields: `address` (500), `emergencyContactName` (160), `emergencyContactPhone` (40), `reason` (3000), `challenges` (values below), `otherChallenge` (500, only with Other), `previousCounselling` (`yes`/`no`/empty), `previousCounsellingDetails` (2000), `goals` (3000), `emotionalWellbeing` (2000), `medication` (`yes`/`no`/empty), `medicationDetails` (2000, required only when yes), `medicalConditions` (2000). DOB is required for the clinical form. Emergency name/phone must be paired. Do not persist answers to localStorage, URLs, analytics, logs or broad email/WhatsApp notifications.
+Optional fields for Isiyalo counselling only: `address` (500), `emergencyContactName` (160), `emergencyContactPhone` (40), `reason` (3000), `challenges` (values below), `otherChallenge` (500, only with Other), `previousCounselling` (`yes`/`no`/empty), `previousCounsellingDetails` (2000), `goals` (3000), `emotionalWellbeing` (2000), `medication` (`yes`/`no`/empty), `medicationDetails` (2000, required only when yes), `medicalConditions` (2000). DOB is required for the clinical form. Emergency name/phone must be paired. Do not persist answers to localStorage, URLs, analytics, logs or broad email/WhatsApp notifications.
 
 Challenges: `Stress`, `Anxiety`, `Relationship difficulties`, `Grief/Loss`, `Emotional overwhelm`, `Family issues`, `Self-esteem challenges`, `Spiritual concerns`, `Other`.
 

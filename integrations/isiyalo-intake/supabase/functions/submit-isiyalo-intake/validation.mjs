@@ -1,10 +1,10 @@
 export const POLICY_VERSION = '2026-12-04-v1';
-export const CLINICAL_CONSENT_VERSION = 'tsholofelo-consent-2026-12-04-v1';
+export const CLINICAL_CONSENT_VERSION = 'isiyalo-counselling-consent-2026-12-06-v2';
 export const CONTACT_CONSENT_VERSION = 'contact-request-2026-12-04-v1';
-export const CLINICAL_CONSENT = 'I understand that counselling sessions are confidential within professional and legal limits. I consent to participate in counselling services provided by Tsholofelo Counselling Services.';
+export const CLINICAL_CONSENT = 'I understand that counselling sessions are confidential within professional and legal limits. I consent to participate in counselling services provided by Isiyalo Wellness Centre.';
 export const CONTACT_CONSENT = 'I consent to Isiyalo Wellness Centre and the selected provider using the contact details I supply to respond to this enquiry. This is a request for contact, not consent to treatment or a confirmed appointment.';
 export const SERVICES = ['counselling', 'clinical-psychology', 'mediation', 'parenting-plan', 'voice-of-child', 'practicecare', 'room-hire', 'community', 'workshops'];
-export const PROVIDER_SERVICES = { tsholofelo: ['counselling'], umusa: ['mediation', 'parenting-plan', 'voice-of-child'], isiyalo: ['clinical-psychology', 'practicecare', 'room-hire', 'community', 'workshops'] };
+export const PROVIDER_SERVICES = { umusa: ['mediation', 'parenting-plan', 'voice-of-child'], isiyalo: ['counselling', 'clinical-psychology', 'practicecare', 'room-hire', 'community', 'workshops'] };
 export const CHALLENGES = ['Stress', 'Anxiety', 'Relationship difficulties', 'Grief/Loss', 'Emotional overwhelm', 'Family issues', 'Self-esteem challenges', 'Spiritual concerns', 'Other'];
 const LIMITS = {fullName:160,dateOfBirth:10,phone:40,email:254,address:500,emergencyContactName:160,emergencyContactPhone:40,reason:3000,previousCounsellingDetails:2000,goals:3000,emotionalWellbeing:2000,medicationDetails:2000,medicalConditions:2000,otherChallenge:500,enquiry:2000,signatureName:160,signatureDate:10,website:200};
 const CLINICAL_FIELDS = ['dateOfBirth','address','emergencyContactName','emergencyContactPhone','reason','previousCounselling','previousCounsellingDetails','goals','emotionalWellbeing','medication','medicationDetails','medicalConditions','otherChallenge'];
@@ -44,7 +44,7 @@ export function validatePayload(input, now = new Date()) {
   const challenges = input.challenges ?? [];
   if (!Array.isArray(challenges) || challenges.length > CHALLENGES.length || challenges.some(v => !CHALLENGES.includes(v)) || new Set(challenges).size !== challenges.length) fail('invalid_challenges','Please check the counselling selections.');
   out.challenges = challenges;
-  const clinical = out.provider === 'tsholofelo' && out.service === 'counselling';
+  const clinical = out.provider === 'isiyalo' && out.service === 'counselling';
   if (!clinical && (CLINICAL_FIELDS.some(key => !!out[key]) || challenges.length)) fail('clinical_fields_not_allowed','Please use contact details only for this enquiry.');
   if (clinical) {
     if (out.otherChallenge && !challenges.includes('Other')) fail('invalid_challenges','Select Other before adding another challenge.');

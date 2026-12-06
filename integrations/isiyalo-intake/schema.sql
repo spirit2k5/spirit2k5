@@ -5,7 +5,7 @@ create table public.isiyalo_intakes (
   id uuid primary key,
   reference text not null unique,
   created_at timestamptz not null default now(),
-  provider text not null check (provider in ('tsholofelo','umusa','isiyalo')),
+  provider text not null check (provider in ('umusa','isiyalo')),
   service text not null,
   full_name text not null,
   preferred_contact text not null check (preferred_contact in ('whatsapp','call','email')),

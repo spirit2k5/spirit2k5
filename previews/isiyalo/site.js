@@ -33,7 +33,7 @@
   const ready = config.enabled === true && /^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/submit-isiyalo-intake$/.test(config.functionUrl || '');
   const panels = [...form.querySelectorAll('[data-step]')];
   const labels = ['Your service','Your details','Your support','Review & consent'];
-  const counsellingConsent = 'I understand that counselling sessions are confidential within professional and legal limits. I consent to participate in counselling services provided by Tsholofelo Counselling Services.';
+  const counsellingConsent = 'I understand that counselling sessions are confidential within professional and legal limits. I consent to participate in counselling services provided by Isiyalo Wellness Centre.';
   const enquiryConsent = 'I consent to Isiyalo Wellness Centre and the selected provider using the contact details I supply to respond to this enquiry. This is a request for contact, not consent to treatment or a confirmed appointment.';
   const dateZA = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   $('signature-date').value = dateZA();
@@ -41,7 +41,7 @@
   $('date-of-birth').max = dateZA();
   let currentStep = 1, busy = false, requestId = null, completed = false;
   function isCounselling() { return $('service').value === 'counselling'; }
-  function provider() { return isCounselling() ? 'tsholofelo' : $('service').value === 'mediation' ? 'umusa' : 'isiyalo'; }
+  function provider() { return $('service').value === 'mediation' ? 'umusa' : 'isiyalo'; }
   function value(name) { return String(new FormData(form).get(name) || '').trim(); }
   function updateContact() {
     const email = $('method').value === 'email';
@@ -68,14 +68,14 @@
     updateClinical();
     $('enquiry').disabled = counselling;
     $('support-heading').textContent = counselling ? 'Your counselling intake.' : 'Tell us about your enquiry.';
-    $('provider-note').textContent = counselling ? 'Provider: Tsholofelo Counselling Services. You can complete their counselling intake and consent in the following steps.' : provider() === 'umusa' ? 'Provider: Umusa Social Work Services. This form sends an enquiry; Umusa will discuss suitability and any additional consent.' : 'The Isiyalo team will follow up about availability, the relevant provider and any additional consent.';
+    $('provider-note').textContent = counselling ? 'Provider: Isiyalo Wellness Centre. You can complete your counselling intake and consent in the following steps.' : provider() === 'umusa' ? 'Provider: Umusa Social Work Services. This form sends an enquiry; Umusa will discuss suitability and any additional consent.' : 'The Isiyalo team will follow up about availability, the relevant provider and any additional consent.';
     $('consent-text').textContent = counselling ? counsellingConsent : enquiryConsent;
-    $('consent-label').textContent = counselling ? 'I have read and accept the Tsholofelo counselling consent above. *' : 'I have read and accept the enquiry consent above. *';
+    $('consent-label').textContent = counselling ? 'I have read and accept the Isiyalo counselling consent above. *' : 'I have read and accept the enquiry consent above. *';
     resetAcceptances();
   }
   function review() {
     const list = $('request-review'); list.replaceChildren();
-    const rows = [['Service', $('service').selectedOptions[0].textContent],['Name',value('fullName')],['Contact',value('preferredContact') === 'email' ? value('email') : value('phone')],['Provider',provider() === 'tsholofelo' ? 'Tsholofelo Counselling Services' : provider() === 'umusa' ? 'Umusa Social Work Services' : 'Isiyalo Wellness Centre']];
+    const rows = [['Service', $('service').selectedOptions[0].textContent],['Name',value('fullName')],['Contact',value('preferredContact') === 'email' ? value('email') : value('phone')],['Provider',provider() === 'umusa' ? 'Umusa Social Work Services' : 'Isiyalo Wellness Centre']];
     rows.forEach(([term,detail]) => { const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=term;dd.textContent=detail;list.append(dt,dd); });
   }
   function step(n) {
@@ -112,7 +112,7 @@
     if(isCounselling()) { ['reason','otherChallenge','previousCounselling','previousCounsellingDetails','goals','emotionalWellbeing','medication','medicationDetails','medicalConditions'].forEach(key=>counselling[key]=value(key)); counselling.challenges=new FormData(form).getAll('challenges'); }
     const challengeLabels={stress:'Stress',anxiety:'Anxiety',relationships:'Relationship difficulties',grief:'Grief/Loss',emotional_overwhelm:'Emotional overwhelm',family:'Family issues',self_esteem:'Self-esteem challenges',spiritual:'Spiritual concerns',other:'Other'};
     if(counselling.challenges)counselling.challenges=counselling.challenges.map(key=>challengeLabels[key]);
-    return {submissionId:requestId,service:value('service').replaceAll('_','-'),provider:provider(),...personal,address:personal.homeAddress,homeAddress:undefined,...counselling,enquiry:isCounselling()?'':value('enquiry'),consent:$('consent-accepted').checked,consentVersion:isCounselling()?'tsholofelo-consent-2026-12-04-v1':'contact-request-2026-12-04-v1',termsAccepted:$('terms-accepted').checked,policyVersion:config.policyVersion,signatureName:value('signature'),signatureDate:value('signatureDate'),website:value('website')};
+    return {submissionId:requestId,service:value('service').replaceAll('_','-'),provider:provider(),...personal,address:personal.homeAddress,homeAddress:undefined,...counselling,enquiry:isCounselling()?'':value('enquiry'),consent:$('consent-accepted').checked,consentVersion:isCounselling()?'isiyalo-counselling-consent-2026-12-06-v2':'contact-request-2026-12-04-v1',termsAccepted:$('terms-accepted').checked,policyVersion:config.policyVersion,signatureName:value('signature'),signatureDate:value('signatureDate'),website:value('website')};
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();
