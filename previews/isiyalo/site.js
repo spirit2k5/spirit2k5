@@ -2,10 +2,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const menu = $('menu'), nav = $('nav'), root = document.documentElement;
-  const closeMenu = () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
-  menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); });
+  const closeMenu = () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label','Open navigation menu'); };
+  menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu'); });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menu.focus(); } });
+  menu.setAttribute('aria-label','Open navigation menu');
   let dark = false;
   try { dark = localStorage.getItem('isiyalo-theme') === 'dark'; } catch (_) { /* Theme storage is optional. */ }
   function applyTheme() {
@@ -68,14 +69,14 @@
     updateClinical();
     $('enquiry').disabled = counselling;
     $('support-heading').textContent = counselling ? 'Your counselling intake.' : 'Tell us about your enquiry.';
-    $('provider-note').textContent = counselling ? 'Provider: Isiyalo Wellness Centre. You can complete your counselling intake and consent in the following steps.' : provider() === 'umusa' ? 'Provider: Umusa Social Work Services. This form sends an enquiry; Umusa will discuss suitability and any additional consent.' : 'The Isiyalo team will follow up about availability, the relevant provider and any additional consent.';
+    $('provider-note').textContent = counselling ? 'Provider: Isiyalo Wellness Centre. You can complete your counselling intake and consent in the following steps.' : 'The Isiyalo team will assign the appropriate practitioner and discuss availability and any additional consent.';
     $('consent-text').textContent = counselling ? counsellingConsent : enquiryConsent;
     $('consent-label').textContent = counselling ? 'I have read and accept the Isiyalo counselling consent above. *' : 'I have read and accept the enquiry consent above. *';
     resetAcceptances();
   }
   function review() {
     const list = $('request-review'); list.replaceChildren();
-    const rows = [['Service', $('service').selectedOptions[0].textContent],['Name',value('fullName')],['Contact',value('preferredContact') === 'email' ? value('email') : value('phone')],['Provider',provider() === 'umusa' ? 'Umusa Social Work Services' : 'Isiyalo Wellness Centre']];
+    const rows = [['Service', $('service').selectedOptions[0].textContent],['Name',value('fullName')],['Contact',value('preferredContact') === 'email' ? value('email') : value('phone')],['Provider','Isiyalo Wellness Centre']];
     rows.forEach(([term,detail]) => { const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=term;dd.textContent=detail;list.append(dt,dd); });
   }
   function step(n) {
