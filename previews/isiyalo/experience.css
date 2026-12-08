@@ -704,3 +704,29 @@ html[data-motion="paused"] body[data-experience] *::after {
   body[data-experience="document"] main.document-wrap { margin: 0; padding: 0; border: 0; box-shadow: none; background: white; }
   .experience-reveal.is-in-view { animation: none; }
 }
+
+
+/* Client feedback 8 December: same logo silhouette, no black rectangle.
+   On light surfaces use a dark ink; on dark surfaces the original white ink. */
+body[data-experience="public"] .top {background:#fff;border-color:var(--line)}
+[data-wellness-theme="dark"] body[data-experience="public"] .top{background:#17281e}
+body[data-experience="public"] .navrow{min-height:84px;gap:16px}
+body[data-experience="public"] .brand{position:relative;display:inline-flex;align-self:center;align-items:center;justify-content:center;flex:none;background:transparent!important;border:0!important;box-shadow:none!important;margin:0;padding:0 8px;border-radius:0;color:#183b2f}
+body[data-experience="public"] .brand img{width:108px;height:80px;object-fit:contain;filter:invert(1);mix-blend-mode:multiply}
+[data-wellness-theme="dark"] body[data-experience="public"] .brand{color:white}
+[data-wellness-theme="dark"] body[data-experience="public"] .brand img{filter:none;mix-blend-mode:screen}
+@supports (mask-mode:luminance){
+ body[data-experience="public"] .brand::before{content:"";position:absolute;inset:0 8px;background:currentColor;mask-image:url("assets/isiyalo-official-logo.png");mask-mode:luminance;mask-repeat:no-repeat;mask-size:contain;mask-position:center;pointer-events:none}
+ body[data-experience="public"] .brand img{opacity:0}
+}
+body[data-experience="public"] .menu{display:none;order:3;margin-left:0;min-height:44px}
+body[data-experience="public"] .theme-toggle{order:2;margin-left:0}
+body[data-experience="public"] .nav{margin-left:auto}
+body[data-experience="public"] .practitioner-photo{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;margin-bottom:16px}
+body[data-experience="public"] .practitioner-profile h2{font-size:clamp(25px,3vw,35px)}
+@media(max-width:1200px){
+ body[data-experience="public"] .menu{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:10px 14px;white-space:nowrap}
+ body[data-experience="public"] .theme-toggle{margin-left:auto}
+ body[data-experience="public"] .nav{margin:0}
+}
+@media(max-width:600px){body[data-experience="public"] .navrow{gap:8px;min-height:74px}body[data-experience="public"] .brand img{width:95px;height:70px}body[data-experience="public"] .menu{padding:10px 12px;font-size:12px}}
