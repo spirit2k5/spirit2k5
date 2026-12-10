@@ -15,7 +15,6 @@
     const publicPage = !workspace && !documentPage;
     const media = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const svgNS = 'http://www.w3.org/2000/svg';
-    let userPaused = false;
     let pageHidden = document.hidden;
     let frame = 0;
     let disposed = false;
@@ -52,9 +51,7 @@
       refresh: '<path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/>',
       plus: '<path d="M12 4v16M4 12h16"/>',
       logout: '<path d="M9 3H4v18h5M10 12h11m-5-5 5 5-5 5"/>',
-      spark: '<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/>',
-      pause: '<path d="M8 5v14M16 5v14"/>',
-      play: '<path d="m8 5 11 7-11 7Z"/>'
+      spark: '<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/>'
     };
 
     function icon(name) {
@@ -195,14 +192,9 @@
     progress.style.transform = 'scaleX(0)';
     body.prepend(progress);
 
-    const toggle = document.createElement('button');
-    toggle.id = 'experience-motion-toggle';
-    toggle.className = 'experience-motion-control';
-    toggle.type = 'button';
-    body.append(toggle);
-
+    // Decorative motion is on by default; respect the visitor's OS accessibility preference.
     function motionPaused() {
-      return userPaused || Boolean(media && media.matches);
+      return Boolean(media && media.matches);
     }
 
     function finishReveals() {
@@ -215,17 +207,8 @@
     }
 
     function updateMotion() {
-      const reduced = Boolean(media && media.matches);
       const paused = motionPaused();
       root.dataset.motion = paused ? 'paused' : 'running';
-      toggle.setAttribute('aria-label', reduced ? 'Animations paused by your device settings' : paused ? 'Resume animations' : 'Pause animations');
-      toggle.setAttribute('aria-pressed', String(paused));
-      toggle.disabled = reduced;
-      toggle.title = reduced ? 'Reduced motion is enabled in your device settings' : paused ? 'Resume decorative animations' : 'Pause decorative animations';
-      const label = document.createElement('span');
-      label.className = 'experience-motion-label';
-      label.textContent = reduced ? 'Motion reduced' : paused ? 'Resume motion' : 'Pause motion';
-      toggle.replaceChildren(icon(paused ? 'play' : 'pause'), label);
       if (paused) finishReveals();
     }
 
@@ -290,11 +273,6 @@
     }
 
     function onVisibilityChange() { setVisibility(document.hidden); }
-    function onToggle() {
-      if (media && media.matches) return;
-      userPaused = !userPaused;
-      updateMotion();
-    }
     function onPageShow(event) { if (event.persisted) setVisibility(document.hidden); }
     function onPageHide(event) {
       setVisibility(true);
@@ -305,12 +283,10 @@
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      toggle.removeEventListener('click', onToggle);
       if (media && media.removeEventListener) media.removeEventListener('change', updateMotion);
       else if (media && media.removeListener) media.removeListener(updateMotion);
     }
 
-    toggle.addEventListener('click', onToggle);
     window.addEventListener('scroll', requestProgress, { passive: true });
     window.addEventListener('resize', requestProgress, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
