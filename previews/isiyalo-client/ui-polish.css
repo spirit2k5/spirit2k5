@@ -1,0 +1,49 @@
+
+/* Shared presentation fixes; no booking or account logic. */
+.polish-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.17em;flex:none;color:inherit;stroke:currentColor}
+body[data-experience="public"] .care-paths a{display:grid!important;grid-template-columns:minmax(0,1fr) 24px;align-items:center;gap:12px;padding:15px 0!important;white-space:normal;line-height:1.35}
+body[data-experience="public"] .care-paths a:hover{padding:15px 0!important}
+:root body[data-experience="public"] .care-paths .care-path-copy{display:block;float:none;min-width:0;font:inherit;text-transform:none;letter-spacing:normal;color:inherit}
+:root body[data-experience="public"] .care-paths .care-path-copy .care-path-label{display:block;font:500 10px/1.5 var(--brand-sans,system-ui,sans-serif);letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px;color:inherit;opacity:.92}
+:root body[data-experience="public"] .care-paths .care-path-copy .care-path-title{display:block;font:inherit;letter-spacing:inherit;line-height:1.3;overflow-wrap:normal;color:inherit}
+body[data-experience="public"] .care-paths a>.polish-icon{width:21px;height:21px;float:none;justify-self:end;margin:0}
+body[data-experience="public"] .strip .wrap>span{display:flex;align-items:center;justify-content:center;gap:7px}
+body[data-experience="public"] .strip .wrap>span>.polish-icon{width:16px;height:16px}
+body[data-experience="public"] .visual-card a>span>.polish-icon,body[data-experience="public"] .service-page-links a>span>.polish-icon{width:17px;height:17px}
+body[data-experience="public"] .service-page-links a>span:last-child{display:inline-flex;align-items:center;justify-content:center;flex:none}
+body[data-experience="public"] .feature-list li::before{content:"";width:14px;height:14px;top:1.15em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m5 12 4 4L19 6'/%3E%3C/svg%3E") center/contain no-repeat}
+body[data-experience="public"] .feature-list li.experience-icon-label::before{content:none}
+body[data-experience="public"] .map .polish-icon{width:28px;height:28px}
+body[data-experience="public"] .theme-toggle .polish-icon,body[data-experience="public"] .menu .polish-icon{width:21px;height:21px;margin:0}
+body[data-experience="public"] .top{z-index:40;isolation:isolate}
+body[data-experience="public"] .navrow{position:relative;min-width:0}
+body[data-experience="public"] .nav .btn{white-space:normal}
+body[data-experience="public"] .mobile-dock{z-index:35}
+body[data-experience="public"] .mobile-dock a{min-width:0;text-align:center;overflow-wrap:anywhere}
+body[data-experience="public"] .social-brand-links{display:flex;flex-wrap:wrap;gap:10px 12px}
+body[data-experience="public"] .social-brand-links a{min-height:44px;align-items:center;white-space:nowrap}
+body[data-experience="public"] .social-brand-icon{width:21px;height:21px;flex:none}
+@media(max-width:1200px){
+ :root body[data-experience="public"] .navrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:10px;align-items:center;justify-content:stretch;min-height:72px}
+ :root body[data-experience="public"] .navrow>.brand{grid-column:1;grid-row:1;justify-self:start;align-self:center;max-width:100%;min-width:0}
+ :root body[data-experience="public"] .navrow>.theme-toggle{grid-column:2;grid-row:1;width:44px;height:44px;min-width:44px;margin:0!important}
+ :root body[data-experience="public"] .navrow>.menu{grid-column:3;grid-row:1;display:inline-flex!important;width:44px!important;height:44px;min-width:44px;padding:0!important;margin:0!important;align-items:center;justify-content:center;border-radius:9px;overflow:hidden;transform:none}
+ :root body[data-experience="public"] .menu .menu-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ :root body[data-experience="public"] .navrow>.nav{position:absolute;top:100%;left:0;right:0;margin:0;max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;z-index:2}
+ :root body[data-experience="public"] .navrow>.nav:not(.open){display:none}
+ :root body[data-experience="public"] .navrow>.nav.open{display:flex}
+}
+@media(max-width:600px){
+ html{scroll-padding-top:90px}
+ :root body[data-experience="public"] .navrow{min-height:68px;padding-inline:18px;gap:8px}
+ :root body[data-experience="public"] .navrow .brand img{width:86px;height:59px;object-fit:contain}
+ :root body[data-experience="public"] .navrow .brand{padding:2px 8px}
+ body[data-experience="public"] .hero-inner{min-width:0;gap:24px}
+ body[data-experience="public"] .care-panel{min-width:0;padding:26px 18px 18px}
+ body[data-experience="public"] .care-paths a{font-size:clamp(17px,4.6vw,20px)}
+ body[data-experience="public"] .strip .wrap>span{justify-content:flex-start}
+ body[data-experience="public"] .mobile-dock a{font-size:clamp(9px,2.55vw,11px);gap:5px;min-height:54px}
+ body[data-experience="public"] .mobile-dock{padding-inline:4px}
+ body[data-experience="public"]{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){body[data-experience="public"] .care-paths a{transition:none}}
