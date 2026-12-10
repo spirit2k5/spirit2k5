@@ -175,7 +175,8 @@
       let seed=2166136261;
       for(const ch of page) seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
       function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
-      const count=hero.classList.contains('hero')?48:28;
+      const compact=window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+      const count=hero.classList.contains('hero')?(compact?32:48):(compact?20:28);
       for(let index=0;index<count;index++){
         const star=document.createElement('i');
         star.className='experience-star'+(index%13===0?' experience-star-bright':'');

@@ -47,3 +47,61 @@ body[data-experience="public"] .social-brand-icon{width:21px;height:21px;flex:no
  body[data-experience="public"]{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){body[data-experience="public"] .care-paths a{transition:none}}
+
+
+/* Final control alignment. Icons are sized by their role, not the enclosing card. */
+:root body[data-experience] :is(a.btn,button.btn,a.button,button.button) {
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ max-width:100%;min-height:46px;box-sizing:border-box;vertical-align:middle;
+ line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+:root body[data-experience] .card a.btn {display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1.35;text-decoration:none}
+:root body[data-experience] :is(.btn,.button,.back-link,.list-actions button,.icon-button) > :is(.experience-icon-wrap,.staff-icon),
+:root body[data-experience] :is(.btn,.button,.back-link,.list-actions button,.icon-button) > span[aria-hidden="true"]:has(svg) {
+ display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 auto;
+ width:20px;height:20px;margin:0;padding:0;line-height:1;color:inherit;
+}
+:root body[data-experience] :is(.btn,.button,.back-link,.list-actions button,.icon-button) svg {
+ display:block;flex:0 0 auto;width:20px;height:20px;max-width:20px;max-height:20px;
+ margin:0;align-self:center;color:inherit;stroke:currentColor;stroke-width:1.7;
+}
+:root body[data-experience] :is(.btn,.button,.back-link,.list-actions button,.icon-button) svg:not(.social-brand-icon) {fill:none}
+:root body[data-experience] :is(.btn,.button) > .social-brand-icon {stroke:none}
+:root body[data-experience] :is(.btn,.button) > span:not([aria-hidden="true"]):not(.experience-icon-wrap):not(.staff-icon) {min-width:0;overflow-wrap:anywhere}
+:root body[data-experience] :is(.theme-toggle,.icon-button) {display:inline-grid;place-items:center;align-content:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;gap:0;line-height:1;flex:0 0 44px;box-sizing:border-box}
+:root body[data-experience] :is(.theme-toggle,.icon-button) > :is(.staff-icon,.experience-icon-wrap) {display:grid;place-items:center;width:22px;height:22px;margin:0}
+:root body[data-experience] :is(.theme-toggle,.icon-button) svg {display:block;width:22px;height:22px;max-width:22px;max-height:22px;margin:0;stroke:currentColor;flex:none}
+:root body[data-experience="public"] .theme-toggle:hover {transform:none}
+:root body[data-experience="public"] .top .navrow>.menu {padding:0;gap:0;line-height:1}
+:root body[data-experience="public"] .top .navrow>.menu svg {width:22px;height:22px;max-width:22px;max-height:22px}
+:root body[data-experience="public"] .nav a:not(.btn) {align-items:center;gap:7px;line-height:1.35}
+:root body[data-experience="public"] .nav a .experience-icon-wrap {display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0}
+:root body[data-experience="public"] .nav a:not(.btn) svg {width:16px;height:16px;flex:none;stroke:currentColor}
+:root body[data-experience="public"] :is(.visual-card a:not(.btn),.service-page-links a) {display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+:root body[data-experience="public"] :is(.visual-card a:not(.btn),.service-page-links a)>span:has(svg) {display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;margin:0;padding:0;line-height:1}
+:root body[data-experience="public"] :is(.visual-card a:not(.btn),.service-page-links a) svg {display:block;width:17px;height:17px;margin:0;stroke:currentColor;stroke-width:1.7}
+:root body[data-experience="public"] .care-paths a>.polish-icon {display:block;width:21px;height:21px;stroke:currentColor;justify-self:end;align-self:center}
+:root body[data-experience="public"] .social-brand-links a {display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.35;max-width:100%;min-height:44px}
+:root body[data-experience="public"] .social-brand-links svg {display:block;width:21px;height:21px;margin:0;flex:none;stroke:none}
+:root body[data-experience="public"] .mobile-dock a {display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;min-width:0}
+@media(min-width:901px){:root body[data-experience="public"] .mobile-dock a{display:flex}}
+:root body[data-experience="public"] .mobile-dock svg {display:block;width:22px;height:22px;margin:0;flex:none;stroke:currentColor}
+:root body[data-experience] :is(label.experience-icon-label,.kicker.experience-icon-label)>.experience-icon-wrap {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:17px;height:17px;margin-right:6px;line-height:1}
+:root body[data-experience] :is(label.experience-icon-label,.kicker.experience-icon-label)>.experience-icon-wrap svg {display:block;width:17px;height:17px}
+:root body[data-experience] .feature-list li>.experience-icon-wrap {display:inline-grid;place-items:center;width:16px;height:16px;line-height:1;top:calc(.5em + 2px)}
+:root body[data-experience] .feature-list li>.experience-icon-wrap svg {display:block;width:16px;height:16px;stroke:currentColor}
+:root body[data-experience="document"] .document-header a {display:inline-flex;align-items:center;gap:8px;min-width:0}
+:root body[data-experience="document"] .document-header a:not(:has(img)) svg {width:18px;height:18px;flex:none}
+:root body[data-experience="workspace"] .list-actions button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;white-space:normal}
+:root body[data-experience="workspace"] .staff-icon {display:inline-flex;align-items:center;justify-content:center;flex:none}
+:root body[data-experience="workspace"] .staff-icon svg {display:block}
+:root body[data-experience] :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:600px){
+ :root body[data-experience="public"] :is(.actions,.contact-actions,.service-page-actions,.form-actions)>.btn:not(.menu){min-width:0;max-width:100%;padding-inline:15px}
+ :root body[data-experience="public"] .card .btn{width:100%}
+ :root body[data-experience="public"] .nav .btn{width:100%;min-height:46px}
+ :root body[data-experience] :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:16px}
+ :root body[data-experience="workspace"] .client-tabs .button{padding-inline:10px;gap:6px;font-size:13px}
+}
+@media(hover:none){:root body[data-experience="public"] :is(.btn,.theme-toggle,.service-page-links a):hover{transform:none}}
+@media print{body[data-experience] .mobile-dock{display:none!important}}
