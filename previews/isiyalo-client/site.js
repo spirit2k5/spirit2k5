@@ -44,6 +44,19 @@
   $('date-of-birth').max = dateZA();
   let currentStep = 1, busy = false, requestId = null, completed = false;
   function isCounselling() { return $('service').value === 'counselling'; }
+  function isPracticeEnquiry() { return ['practicecare','room_hire'].includes($('service').value); }
+  function updateDiscipline() {
+    const needed=isPracticeEnquiry(), select=$('practitioner-discipline'), other=$('other-discipline');
+    $('practitioner-discipline-fields').hidden=!needed;
+    select.disabled=!needed; select.required=needed;
+    const custom=needed && select.value==='Other';
+    $('other-discipline-fields').hidden=!custom;other.disabled=!custom;other.required=custom;
+    if(!custom)other.setCustomValidity('');
+  }
+  function practiceDiscipline() {
+    if(!isPracticeEnquiry()) return '';
+    return $('practitioner-discipline').value==='Other' ? $('other-discipline').value.trim() : $('practitioner-discipline').value;
+  }
   function provider() { return $('service').value === 'mediation' ? 'umusa' : 'isiyalo'; }
   function value(name) { return String(new FormData(form).get(name) || '').trim(); }
   function updateContact() {
@@ -60,6 +73,7 @@
   }
   function updateService() {
     const counselling = isCounselling();
+    updateDiscipline();
     $('date-of-birth').required = counselling;
     form.querySelector('label[for="date-of-birth"]').textContent = counselling ? 'Date of birth *' : 'Date of birth';
     $('counselling-fields').hidden = !counselling; $('enquiry-fields').hidden = counselling;
@@ -70,8 +84,8 @@
     $('emergency-name').closest('.field-grid').hidden=!counselling;
     updateClinical();
     $('enquiry').disabled = counselling;
-    $('support-heading').textContent = counselling ? 'Your counselling intake.' : 'Tell us about your enquiry.';
-    $('provider-note').textContent = counselling ? 'Provider: Isiyalo Wellness Centre. You can complete your counselling intake and consent in the following steps.' : 'The Isiyalo team will assign the appropriate practitioner and discuss availability and any additional consent.';
+    $('support-heading').textContent = counselling ? 'Your counselling intake.' : isPracticeEnquiry() ? 'Tell us about your practice needs.' : 'Tell us about your enquiry.';
+    $('provider-note').textContent = counselling ? 'Provider: Isiyalo Wellness Centre. You can complete your counselling intake and consent in the following steps.' : isPracticeEnquiry() ? 'Tell us your practice discipline and requirements. The centre will contact you about PracticeCare or consulting room arrangements.' : 'The Isiyalo team will assign the appropriate practitioner and discuss availability and any additional consent.';
     $('consent-text').textContent = counselling ? counsellingConsent : enquiryConsent;
     $('consent-label').textContent = counselling ? 'I have read and accept the Isiyalo counselling consent above. *' : 'I have read and accept the enquiry consent above. *';
     resetAcceptances();
@@ -79,6 +93,7 @@
   function review() {
     const list = $('request-review'); list.replaceChildren();
     const rows = [['Service', $('service').selectedOptions[0].textContent],['Name',value('fullName')],['Contact',value('preferredContact') === 'email' ? value('email') : value('phone')],['Provider','Isiyalo Wellness Centre']];
+    if(isPracticeEnquiry()) rows.splice(1,0,['Practice discipline',practiceDiscipline()]);
     rows.forEach(([term,detail]) => { const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=term;dd.textContent=detail;list.append(dt,dd); });
   }
   function step(n) {
@@ -90,6 +105,9 @@
     const heading=panels[n-1].querySelector('h3'); heading.focus({preventScroll:true}); heading.scrollIntoView({block:'start',behavior:'instant'});
   }
   function validatePanel() {
+    if(currentStep===1 && isPracticeEnquiry() && $('practitioner-discipline').value==='Other'){
+      $('other-discipline').setCustomValidity(practiceDiscipline().length<2?'Please enter your practice discipline.':'');
+    }
     const invalid = [...panels[currentStep-1].querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.checkValidity());
     if(invalid) { step(currentStep);invalid.reportValidity();invalid.focus();return false; }
     if(currentStep===2 && !value('phone') && !value('email')) { error('Please provide a phone number or email address.');return false; }
@@ -102,6 +120,8 @@
   form.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>step(Math.max(1,currentStep-1))));
   document.querySelectorAll('[data-choice]').forEach(a=>a.addEventListener('click',event=>{if(!a.getAttribute('href')?.startsWith('#'))return;if(busy){event.preventDefault();return;}if(completed)return;if(a.dataset.choice)$('service').value=a.dataset.choice;updateService();currentStep=1;panels.forEach((el,i)=>el.hidden=i!==0);$('step-label').textContent='Step 1 of 4 · Your service';form.querySelectorAll('.step-progress span').forEach((el,i)=>el.classList.toggle('active',i===0));}));
   $('service').addEventListener('change',updateService);
+  $('practitioner-discipline').addEventListener('change',updateDiscipline);
+  $('other-discipline').addEventListener('input',()=>{$('other-discipline').setCustomValidity('');});
   $('method').addEventListener('change',updateContact);
   $('medication').addEventListener('change',updateClinical);$('previous-counselling').addEventListener('change',updateClinical);
   form.querySelector('input[name="challenges"][value="other"]').addEventListener('change',updateClinical);
@@ -115,7 +135,7 @@
     if(isCounselling()) { ['reason','otherChallenge','previousCounselling','previousCounsellingDetails','goals','emotionalWellbeing','medication','medicationDetails','medicalConditions'].forEach(key=>counselling[key]=value(key)); counselling.challenges=new FormData(form).getAll('challenges'); }
     const challengeLabels={stress:'Stress',anxiety:'Anxiety',relationships:'Relationship difficulties',grief:'Grief/Loss',emotional_overwhelm:'Emotional overwhelm',family:'Family issues',self_esteem:'Self-esteem challenges',spiritual:'Spiritual concerns',other:'Other'};
     if(counselling.challenges)counselling.challenges=counselling.challenges.map(key=>challengeLabels[key]);
-    return {submissionId:requestId,service:value('service').replaceAll('_','-'),provider:provider(),...personal,address:personal.homeAddress,homeAddress:undefined,...counselling,enquiry:isCounselling()?'':value('enquiry'),consent:$('consent-accepted').checked,consentVersion:isCounselling()?'isiyalo-counselling-consent-2026-12-06-v2':'contact-request-2026-12-04-v1',termsAccepted:$('terms-accepted').checked,policyVersion:config.policyVersion,signatureName:value('signature'),signatureDate:value('signatureDate'),website:value('website')};
+    return {submissionId:requestId,service:value('service').replaceAll('_','-'),provider:provider(),...personal,address:personal.homeAddress,homeAddress:undefined,...counselling,...(isPracticeEnquiry()?{practitionerDiscipline:practiceDiscipline()}:{}),enquiry:isCounselling()?'':value('enquiry'),consent:$('consent-accepted').checked,consentVersion:isCounselling()?'isiyalo-counselling-consent-2026-12-06-v2':'contact-request-2026-12-04-v1',termsAccepted:$('terms-accepted').checked,policyVersion:config.policyVersion,signatureName:value('signature'),signatureDate:value('signatureDate'),website:value('website')};
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();
