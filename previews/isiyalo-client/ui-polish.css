@@ -47,3 +47,20 @@ body[data-experience="public"] .social-brand-icon{width:21px;height:21px;flex:no
  body[data-experience="public"]{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){body[data-experience="public"] .care-paths a{transition:none}}
+
+
+/* Keep the outline menu legible on the forest header in both themes. */
+:root body[data-experience="public"] .top .navrow > button.btn.outline.menu,
+:root[data-wellness-theme="dark"] body[data-experience="public"] .top .navrow > button.btn.outline.menu {
+ color:#F2F0EA;
+ border:1px solid #F2F0EA80;
+ background:#ffffff0a;
+ box-shadow:none;
+}
+:root body[data-experience="public"] .top .navrow > button.btn.outline.menu:is(:hover,:focus-visible,[aria-expanded="true"]),
+:root[data-wellness-theme="dark"] body[data-experience="public"] .top .navrow > button.btn.outline.menu:is(:hover,:focus-visible,[aria-expanded="true"]) {
+ color:#F2F0EA;
+ border-color:#AE9370;
+ background:#ffffff18;
+}
+:root body[data-experience="public"] .top .navrow > button.btn.outline.menu .polish-icon {stroke:currentColor}
