@@ -130,3 +130,6 @@ body[data-experience="public"] .social-brand-icon{width:21px;height:21px;flex:no
 :root body[data-experience] [hidden]{display:none!important}
 @media(min-width:1201px){:root body[data-experience="public"] .top .navrow>button.menu{display:none!important}}
 @media(max-width:1200px){:root body[data-experience="public"] .top .navrow>button.menu{display:inline-grid!important;place-items:center}}
+
+/* Visitor-first enquiry guidance */
+.client-next-steps{display:grid;gap:12px;margin:20px 0;padding:0;list-style:none}.client-next-steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}.client-next-steps .step-number{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--ink);font:600 13px/1 system-ui,sans-serif}.client-next-steps strong{display:block;margin:2px 0 3px;line-height:1.35}.client-next-steps p{margin:0;font-size:14px}.direct-contact-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.client-contact-note{font-size:12px;line-height:1.55}.direct-contact svg{display:block;width:20px;height:20px;flex:none;stroke:none}@media(max-width:600px){.direct-contact-actions>.btn{width:100%;min-width:0}}
