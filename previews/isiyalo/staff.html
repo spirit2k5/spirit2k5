@@ -14,14 +14,15 @@
   <script src="vendor/supabase.min.js" defer></script>
   <script src="calendar-core.js" defer></script>
   <script src="staff.js" defer></script>
-<link rel="stylesheet" href="experience.css?v=20261206-1"/></head>
+<link rel="stylesheet" href="experience.css?v=20261206-1"/><link rel="stylesheet" href="ui-polish.css?v=20261210-icons3">
+</head>
 <body data-experience="workspace" data-experience-page="staff">
   <a class="skip" href="#main">Skip to workspace</a>
   <header class="staff-header">
     <div class="header-inner">
       <a class="brand" href="index.html" aria-label="Isiyalo Wellness Centre home"><img src="assets/isiyalo-official-logo.png" width="108" height="80" alt="Isiyalo Wellness Centre"></a>
       <div class="header-title"><span class="eyebrow">Isiyalo Wellness Centre</span><strong>The staff workspace.</strong></div>
-      <a class="back-link" href="index.html"><span aria-hidden="true">↗</span> Back to the website</a>
+      <a class="back-link" href="index.html"><span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span> Back to the website</a>
     </div>
   </header>
   <main id="main" class="staff-main">
@@ -32,7 +33,7 @@
         <p class="eyebrow">Space for your practice</p>
         <h1>More time<br>for <em>care.</em></h1>
         <p class="lead">A shared place to plan your availability, manage your calendar and make room for the people you support.</p>
-        <div class="welcome-detail"><span aria-hidden="true">✧</span><p>Practitioners manage their own schedules. Centre administrators bring the room calendars together.</p></div>
+        <div class="welcome-detail"><span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/></svg></span><p>Practitioners manage their own schedules. Centre administrators bring the room calendars together.</p></div>
       </div>
       <div class="panel auth-panel">
         <p class="eyebrow">Authorised staff</p>
@@ -43,7 +44,7 @@
           <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
           <label for="login-password">Password</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-          <button id="login-submit" class="button full-width" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <button id="login-submit" class="button full-width" type="submit">Sign in <span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
         </form>
         <p class="fine-print">Need access or help signing in? Contact your centre administrator. Practitioner accounts are created by the centre.</p>
         <div class="demo-intro"><p class="eyebrow">Take a look around</p><p>Explore the workspace using clearly labelled sample data.</p><button id="demo-open" class="button button-outline full-width" type="button">Open preview with sample data</button><p class="fine-print">The preview does not sign you in or use real accounts or appointment records.</p></div>
@@ -60,7 +61,7 @@
         <p id="password-help" class="fine-print">Use at least 12 characters.</p>
         <label for="confirm-password">Confirm new password</label>
         <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
-        <button id="password-submit" class="button" type="submit">Save password <span aria-hidden="true">→</span></button>
+        <button id="password-submit" class="button" type="submit">Save password <span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
       </form>
     </section>
 
@@ -69,12 +70,12 @@
         <div><p class="eyebrow">Your time, thoughtfully planned</p><h1 id="workspace-heading">Room to <em>care.</em></h1><p id="user-label" class="muted"></p><span id="demo-label" class="demo-badge" hidden>Preview · sample data</span></div>
         <div class="workspace-actions"><button id="refresh" class="button button-outline" type="button">Refresh calendar</button><button id="logout" class="text-button" type="button">Sign out</button></div>
       </div>
-      <div class="privacy-note"><span aria-hidden="true">✧</span><p>This workspace is for authorised staff. Appointment details stay private. The public schedule shows only <strong>Available</strong> or <strong>Booked</strong>.</p></div>
+      <div class="privacy-note"><span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/></svg></span><p>This workspace is for authorised staff. Appointment details stay private. The public schedule shows only <strong>Available</strong> or <strong>Booked</strong>.</p></div>
 
       <section class="panel calendar-panel" aria-labelledby="calendar-heading">
         <div class="section-heading"><div><p class="eyebrow">The week ahead</p><h2 id="calendar-heading">A clear view of your time.</h2></div><span class="timezone">South African time · SAST</span></div>
         <div class="calendar-toolbar">
-          <div class="week-controls"><button id="previous-week" class="icon-button" type="button" aria-label="Previous week">←</button><div><label for="week-date">Week containing</label><input id="week-date" type="date" required></div><button id="next-week" class="icon-button" type="button" aria-label="Next week">→</button></div>
+          <div class="week-controls"><button id="previous-week" class="icon-button" type="button" aria-label="Previous week"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><div><label for="week-date">Week containing</label><input id="week-date" type="date" required></div><button id="next-week" class="icon-button" type="button" aria-label="Next week"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
           <div class="filter-field admin-only"><label for="person-filter">Practitioner</label><select id="person-filter"><option value="">All practitioners</option></select></div>
           <div class="filter-field"><label for="room-filter">Room</label><select id="room-filter"><option value="">All rooms</option></select></div>
         </div>
@@ -109,7 +110,7 @@
         <div class="section-heading"><div><p class="eyebrow">Centre administration</p><h2 id="admin-heading">The people. The space.</h2></div><span class="pill">Administrator</span></div>
         <div class="planning-grid">
           <section class="panel" aria-labelledby="team-heading"><h3 id="team-heading">Bring your team together.</h3><p class="muted">Create an invitation for a practitioner to set up their own staff access.</p>
-            <form id="invite-form"><label for="invite-name">Practitioner’s full name</label><input id="invite-name" autocomplete="name" maxlength="120" required><label for="invite-email">Practitioner’s email address</label><input id="invite-email" type="email" autocomplete="email" maxlength="254" required><label for="invite-profession">Profession or service</label><input id="invite-profession" maxlength="120" required><button id="invite-submit" class="button" type="submit">Create practitioner invitation <span aria-hidden="true">→</span></button></form>
+            <form id="invite-form"><label for="invite-name">Practitioner’s full name</label><input id="invite-name" autocomplete="name" maxlength="120" required><label for="invite-email">Practitioner’s email address</label><input id="invite-email" type="email" autocomplete="email" maxlength="254" required><label for="invite-profession">Profession or service</label><input id="invite-profession" maxlength="120" required><button id="invite-submit" class="button" type="submit">Create practitioner invitation <span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button></form>
             <div id="invitation-result" class="invitation-result" hidden><label for="invitation-link">Private invitation link</label><input id="invitation-link" readonly autocomplete="off"><p class="fine-print">Share this link directly with the intended practitioner.</p><button id="copy-invitation" class="button button-outline" type="button">Copy invitation link</button></div>
             <div id="team-list" class="record-list" aria-label="Centre practitioners"></div>
           </section>
@@ -119,6 +120,6 @@
     </section>
     <noscript><p class="status">JavaScript is needed to use the staff workspace. Contact the centre administrator for help.</p></noscript>
   </main>
-  <footer class="staff-footer"><span>Isiyalo Wellness Centre</span><a href="index.html">Rooted in community. Guided by care. <span aria-hidden="true">↗</span></a></footer>
-<script defer src="experience.js?v=20261206-1"></script></body>
+  <footer class="staff-footer"><span>Isiyalo Wellness Centre</span><a href="index.html">Rooted in community. Guided by care. <span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a></footer>
+<script defer src="experience.js?v=20261210-icons3"></script></body>
 </html>

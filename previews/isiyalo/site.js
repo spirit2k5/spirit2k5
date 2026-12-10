@@ -13,14 +13,16 @@
     root.dataset.wellnessTheme = dark ? 'dark' : 'light';
     $('wellness-theme-toggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     $('wellness-theme-toggle').setAttribute('aria-pressed', String(dark));
-    $('wellness-theme-toggle').innerHTML = dark ? '<span aria-hidden="true">☀</span>' : '<span aria-hidden="true">☾</span>';
+    $('wellness-theme-toggle').innerHTML = dark ? '<svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>' : '<svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>';
   }
   applyTheme();
   $('wellness-theme-toggle').addEventListener('click', () => { dark = !dark; applyTheme(); try { localStorage.setItem('isiyalo-theme', dark ? 'dark' : 'light'); } catch (_) {} });
   const docks = [...document.querySelectorAll('[data-dock]')];
   function active(id) { docks.forEach(a => { if (a.dataset.dock === id) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); }); }
   docks.forEach(a => a.addEventListener('click', () => active(a.dataset.dock)));
-  active(location.hash.slice(1) || 'home');
+  const currentPage=document.body.dataset.experiencePage||'index';
+  const sectionForPage=currentPage==='practitioners'?'practitioners':currentPage==='consultation'?'consultation':currentPage==='index'?'home':'services';
+  active(location.hash.slice(1) || sectionForPage);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) active(e.target.id); }), {rootMargin:'-15% 0px -55% 0px'});
     docks.forEach(a => { const section = $(a.dataset.dock); if (section) observer.observe(section); });
