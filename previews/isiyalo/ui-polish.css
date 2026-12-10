@@ -105,3 +105,8 @@ body[data-experience="public"] .social-brand-icon{width:21px;height:21px;flex:no
 }
 @media(hover:none){:root body[data-experience="public"] :is(.btn,.theme-toggle,.service-page-links a):hover{transform:none}}
 @media print{body[data-experience] .mobile-dock{display:none!important}}
+
+/* Explicit visibility: generic flex controls must not expose hidden controls. */
+:root body[data-experience] [hidden]{display:none!important}
+@media(min-width:1201px){:root body[data-experience="public"] .top .navrow>button.menu{display:none!important}}
+@media(max-width:1200px){:root body[data-experience="public"] .top .navrow>button.menu{display:inline-grid!important;place-items:center}}
