@@ -210,3 +210,12 @@
 @media print{
  :root body[data-experience="document"],:root body[data-experience="document"] main.document-wrap {background:white;color:#26312D;box-shadow:none}
 }
+
+/* Keep bronze for emphasis; small text uses a lighter ivory on the gradient
+   so its contrast is maintained even at the lighter end. */
+:root body[data-experience="public"] .hero .kicker {color:#F2F0EA;background:transparent;border-color:#ffffff35}
+:root body[data-experience="public"] .care-paths a>span:first-child,
+:root body[data-experience="public"] .care-paths a>span:not(.experience-icon-wrap):not(:last-child) {color:#F2F0EA}
+:root body[data-experience="public"] .hero .lead {color:#F2F0EA}
+:root body[data-experience="public"] .hero .btn.outline {border-color:#F2F0EA;color:#F2F0EA}
+:root body[data-experience="public"] :is(.practitioner-section,.mediation-section,.dark) .kicker {color:#F2F0EA}
