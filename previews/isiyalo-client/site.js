@@ -30,8 +30,19 @@
 
   const form = $('intake-form');
   if (!form) return;
-  const requestedService = new URLSearchParams(location.search).get('service');
-  if (requestedService && [...$('service').options].some(o => o.value === requestedService)) $('service').value = requestedService;
+  const params = new URLSearchParams(location.search);
+  const requestedService = params.get('service');
+  const practiceServices = ['practicecare','room_hire'];
+  const practiceMode = practiceServices.includes(requestedService) || params.get('audience')==='practitioner';
+  const selectService=$('service');
+  [...selectService.options].forEach(option=>{if(practiceServices.includes(option.value)!==practiceMode)option.remove();});
+  if(requestedService && [...selectService.options].some(o=>o.value===requestedService))selectService.value=requestedService;
+  if($('intake-audience-label'))$('intake-audience-label').textContent=practiceMode?'Practitioner enquiry':'Client and community enquiry';
+  if($('intake-switch')){const link=$('intake-switch');link.href=practiceMode?'consultation.html':'consultation.html?service=practicecare';link.textContent=practiceMode?'Looking for personal or family support?':'Looking for PracticeCare or room hire?';}
+  if(practiceMode){
+    if($('intake-title'))$('intake-title').textContent='Support for your practice.';
+    if($('intake-introduction'))$('intake-introduction').textContent='Choose PracticeCare or consulting room hire. Tell us your professional discipline and practice requirements so our team can assist you.';
+  }
   const config = window.ISIYALO_INTAKE || {};
   const ready = config.enabled === true && /^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/submit-isiyalo-intake$/.test(config.functionUrl || '');
   const panels = [...form.querySelectorAll('[data-step]')];
@@ -57,7 +68,7 @@
     if(!isPracticeEnquiry()) return '';
     return $('practitioner-discipline').value==='Other' ? $('other-discipline').value.trim() : $('practitioner-discipline').value;
   }
-  function provider() { return $('service').value === 'mediation' ? 'umusa' : 'isiyalo'; }
+  function provider() { return 'isiyalo'; }
   function value(name) { return String(new FormData(form).get(name) || '').trim(); }
   function updateContact() {
     const email = $('method').value === 'email';
@@ -118,7 +129,7 @@
   function error(message) { $('form-error').textContent=message;$('form-error').hidden=false; }
   form.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validatePanel())step(Math.min(4,currentStep+1));}));
   form.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>step(Math.max(1,currentStep-1))));
-  document.querySelectorAll('[data-choice]').forEach(a=>a.addEventListener('click',event=>{if(!a.getAttribute('href')?.startsWith('#'))return;if(busy){event.preventDefault();return;}if(completed)return;if(a.dataset.choice)$('service').value=a.dataset.choice;updateService();currentStep=1;panels.forEach((el,i)=>el.hidden=i!==0);$('step-label').textContent='Step 1 of 4 · Your service';form.querySelectorAll('.step-progress span').forEach((el,i)=>el.classList.toggle('active',i===0));}));
+  document.querySelectorAll('[data-choice]').forEach(a=>a.addEventListener('click',event=>{if(!a.getAttribute('href')?.startsWith('#'))return;if(busy){event.preventDefault();return;}if(completed)return;if(a.dataset.choice&&[...$('service').options].some(o=>o.value===a.dataset.choice))$('service').value=a.dataset.choice;updateService();currentStep=1;panels.forEach((el,i)=>el.hidden=i!==0);$('step-label').textContent='Step 1 of 4 · Your service';form.querySelectorAll('.step-progress span').forEach((el,i)=>el.classList.toggle('active',i===0));}));
   $('service').addEventListener('change',updateService);
   $('practitioner-discipline').addEventListener('change',updateDiscipline);
   $('other-discipline').addEventListener('input',()=>{$('other-discipline').setCustomValidity('');});

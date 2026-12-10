@@ -151,7 +151,7 @@
       // Explicit label IDs keep the native label association and all form listeners.
       // Checkbox labels and free-text clinical questions retain their original layout.
       const fieldIcons = {
-        service: 'heart', 'full-name': 'user', 'date-of-birth': 'calendar', method: 'chat',
+        service: 'heart', 'practitioner-discipline': 'case', 'other-discipline': 'case', 'full-name': 'user', 'date-of-birth': 'calendar', method: 'chat',
         phone: 'phone', email: 'mail', 'home-address': 'pin', 'emergency-name': 'user',
         'emergency-phone': 'phone', signature: 'document', 'signature-date': 'calendar'
       };
@@ -168,13 +168,28 @@
         orb.style.setProperty('--experience-orb-index', index);
         atmosphere.append(orb);
       }
-      for (let index = 0; index < 6; index += 1) {
-        const sparkle = document.createElement('span');
-        sparkle.className = 'experience-sparkle';
-        sparkle.style.setProperty('--experience-sparkle-index', index);
-        sparkle.append(icon('spark'));
-        atmosphere.append(sparkle);
+      // Small, non-interactive points of light: no emoji, image download or canvas loop.
+      const sky=document.createElement('div');
+      sky.className='experience-starfield';
+      sky.setAttribute('aria-hidden','true');
+      let seed=2166136261;
+      for(const ch of page) seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+      function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+      const count=hero.classList.contains('hero')?48:28;
+      for(let index=0;index<count;index++){
+        const star=document.createElement('i');
+        star.className='experience-star'+(index%13===0?' experience-star-bright':'');
+        const depth=random(),size=index%13===0?2.5:0.75+depth*1.6;
+        star.style.setProperty('--star-x',(3+random()*94).toFixed(2)+'%');
+        star.style.setProperty('--star-y',(3+random()*94).toFixed(2)+'%');
+        star.style.setProperty('--star-size',size.toFixed(2)+'px');
+        star.style.setProperty('--star-alpha',(0.22+depth*0.58).toFixed(2));
+        star.style.setProperty('--star-duration',(4+random()*9).toFixed(2)+'s');
+        star.style.setProperty('--star-delay',(-random()*13).toFixed(2)+'s');
+        star.style.setProperty('--star-drift',(8+random()*18).toFixed(1)+'px');
+        sky.append(star);
       }
+      atmosphere.append(sky);
       hero.prepend(atmosphere);
       if (hero.classList.contains('service-page-hero') && !hero.querySelector('.mediation-art')) {
         const art = document.createElement('div');
