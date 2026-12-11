@@ -1,0 +1,55 @@
+/* Original Isiyalo design: targeted charcoal colour variations.
+   Backup: backup/isiyalo-original-2026-12-11-before-charcoal.
+   Only the three requested sections are affected. Starfield, motion, layout and branding are untouched. */
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section){
+ --section-charcoal:#1C1C1C;
+ --section-ink:#F8F7F4;
+ --section-muted:#DEDFDB;
+ --section-border:#D8D5CF55;
+ background:radial-gradient(ellipse at 88% 20%,#8C918D38,transparent 52%),radial-gradient(ellipse at 9% 90%,#72777424,transparent 55%),linear-gradient(130deg,#1C1C1C 0%,#292D2B 48%,#414643 100%);
+ color:var(--section-ink);
+}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(h1,h2,h3,.lead,.small,.kicker,.feature-list){color:var(--section-ink)}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(.lead,.small){color:var(--section-muted)}
+:root body[data-experience="public"] #home.hero h1 em{color:#D8D5CF;text-shadow:0 6px 36px #D8D5CF18}
+:root body[data-experience="public"] #home.hero .kicker{color:#E4E3DF;border-color:#D8D5CF42;background:#D8D5CF09}
+:root body[data-experience="public"] #home.hero::after{border-color:#D8D5CF25;box-shadow:0 0 0 45px #D8D5CF09,0 0 0 90px #D8D5CF05}
+:root body[data-experience="public"] #home.hero .care-panel{background:linear-gradient(155deg,#FFFFFF12,#FFFFFF04);border-color:#D8D5CF4D;box-shadow:inset 0 1px 0 #FFFFFF20,0 30px 70px #11111140}
+:root body[data-experience="public"] #home.hero .care-centre{color:#F8F7F4;background:radial-gradient(ellipse,#343936 45%,transparent 72%)}
+:root body[data-experience="public"] #home.hero .care-centre em{color:#D8D5CF}
+:root body[data-experience="public"] #home.hero .care-ring{border-color:#D8D5CF65;box-shadow:inset 0 0 28px #D8D5CF06}
+:root body[data-experience="public"] #home.hero .care-satellite{background:#D8D5CF;color:#292D2B;border-color:#F8F7F480;box-shadow:0 10px 25px #11111140}
+:root body[data-experience="public"] #home.hero .satellite-2{background:#E6E3DE}
+:root body[data-experience="public"] #home.hero .satellite-3{background:#C9CDC9}
+:root body[data-experience="public"] #home.hero .care-paths a{color:#F8F7F4;border-color:#D8D5CF40}
+:root body[data-experience="public"] #home.hero .care-paths :is(.care-path-label,.experience-icon,.experience-icon-wrap){color:#D8D5CF}
+:root body[data-experience="public"] #mediation.mediation-section::after{border-color:#D8D5CF24;box-shadow:0 0 0 40px #D8D5CF09}
+:root body[data-experience="public"] #mediation.mediation-section .mediation-art{background:#FFFFFF06;color:#D8D5CF;border-color:#D8D5CF45}
+:root body[data-experience="public"] #mediation.mediation-section .mediation-art::after{border-color:#D8D5CF35}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .experience-heading-icon{color:#E4E3DF;background:#FFFFFF0B;border-color:#D8D5CF55}
+:root body[data-experience="public"] #mediation.mediation-section .feature-list li{border-color:#D8D5CF40}
+:root body[data-experience="public"] #mediation.mediation-section .feature-list li::before,
+:root body[data-experience="public"] #mediation.mediation-section .feature-list li>:is(.experience-icon,.experience-icon-wrap){color:#D8D5CF}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline){background:#F8F7F4;color:#1C1C1C;border-color:#F8F7F4}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline):hover{background:#D8D5CF;color:#1C1C1C;border-color:#D8D5CF}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline{color:#F8F7F4;background:transparent;border-color:#D8D5CF}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline:hover{background:#FFFFFF10;color:#F8F7F4;border-color:#F8F7F4}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(a,button):focus-visible{outline-color:#F8F7F4}
+/* Let's connect: a noticeably lighter charcoal family, without changing the outer section or map. */
+:root body[data-experience="public"] #contact .contactbox{
+ --contact-text:#292D2B;--contact-muted:#535752;--contact-line:#AEB2AD;--contact-button:#303431;--contact-button-text:#F8F7F4;
+ background:linear-gradient(145deg,#DEDFDB,#F1F0ED);color:var(--contact-text);
+ border:1px solid #BFC2BD;box-shadow:0 12px 32px #1C1C1C0D;
+}
+:root[data-wellness-theme="dark"] body[data-experience="public"] #contact .contactbox{
+ --contact-text:#F8F7F4;--contact-muted:#E0E2DD;--contact-line:#B8BDB7;--contact-button:#F8F7F4;--contact-button-text:#292D2B;
+ background:linear-gradient(145deg,#383C39,#4B504C);border-color:#777E77;box-shadow:0 12px 32px #11111126;
+}
+:root body[data-experience="public"] #contact .contactbox :is(strong,p,a){color:var(--contact-text)}
+:root body[data-experience="public"] #contact .contactbox .small{color:var(--contact-muted)}
+:root body[data-experience="public"] #contact .contactbox .social-brand-links a{color:var(--contact-text);border-color:var(--contact-line);background:transparent}
+:root body[data-experience="public"] #contact .contactbox .social-brand-links a:hover{background:#80858015;border-color:currentColor;color:var(--contact-text)}
+:root body[data-experience="public"] #contact .contactbox .contact-actions .btn:not(.outline){background:var(--contact-button);color:var(--contact-button-text);border-color:var(--contact-button)}
+:root body[data-experience="public"] #contact .contactbox .contact-actions .btn.outline{background:transparent;color:var(--contact-text);border-color:var(--contact-line)}
+:root body[data-experience="public"] #contact .contactbox .contact-actions .btn.outline:hover{background:#80858015;border-color:currentColor}
+:root body[data-experience="public"] #contact .contactbox :is(a,button):focus-visible{outline-color:var(--contact-text)}
