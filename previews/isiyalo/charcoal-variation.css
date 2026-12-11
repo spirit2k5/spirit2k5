@@ -53,3 +53,26 @@
 :root body[data-experience="public"] #contact .contactbox .contact-actions .btn.outline{background:transparent;color:var(--contact-text);border-color:var(--contact-line)}
 :root body[data-experience="public"] #contact .contactbox .contact-actions .btn.outline:hover{background:#80858015;border-color:currentColor}
 :root body[data-experience="public"] #contact .contactbox :is(a,button):focus-visible{outline-color:var(--contact-text)}
+
+/* Dark charcoal footer and mobile navigation, scoped to the original public site. */
+:root body[data-experience="public"] .footer,
+:root[data-wellness-theme="dark"] body[data-experience="public"] .footer {
+ background:radial-gradient(ellipse at 90% 90%,#50565220,transparent 60%),linear-gradient(130deg,#101110,#1D201E);
+ color:#F8F7F4;border-top:1px solid #D8D5CF30;
+}
+:root body[data-experience="public"] .footer :is(strong,h2,h3,p,a) {color:#F8F7F4}
+:root body[data-experience="public"] .footer .small {color:#D8D5CF}
+:root body[data-experience="public"] .footer-links a {text-decoration-color:#D8D5CF70}
+:root body[data-experience="public"] .footer-links a:hover {text-decoration-color:#F8F7F4}
+:root body[data-experience="public"] .footer :is(.experience-icon,.polish-icon,.social-brand-icon) {color:inherit}
+:root body[data-experience="public"] .mobile-dock,
+:root[data-wellness-theme="dark"] body[data-experience="public"] .mobile-dock {
+ background:#171917;color:#F8F7F4;border-top:1px solid #D8D5CF40;box-shadow:0 -6px 24px #10111026;
+}
+:root body[data-experience="public"] .mobile-dock a,
+:root[data-wellness-theme="dark"] body[data-experience="public"] .mobile-dock a {color:#F8F7F4}
+:root body[data-experience="public"] .mobile-dock a:is([aria-current],:hover,:focus-visible) {
+ background:#303431;color:#F8F7F4;box-shadow:inset 0 0 0 1px #D8D5CF55;
+}
+:root body[data-experience="public"] .mobile-dock a svg {color:inherit}
+:root body[data-experience="public"] :is(.footer,.mobile-dock) :is(a,button):focus-visible {outline-color:#F8F7F4}
