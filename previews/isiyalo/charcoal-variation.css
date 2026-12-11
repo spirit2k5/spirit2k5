@@ -1,30 +1,30 @@
 /* Original Isiyalo design: targeted charcoal colour variations.
    Backup: backup/isiyalo-original-2026-12-11-before-charcoal.
-   Only the three requested sections are affected. Starfield, motion, layout and branding are untouched. */
+   Only the selected sections, footer and bottom navigation are affected. Starfield, motion, layout and branding are untouched. */
 :root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section){
  --section-charcoal:#111211;
  --section-ink:#F8F7F4;
- --section-muted:#DEDFDB;
- --section-border:#D8D5CF55;
- background:radial-gradient(ellipse at 88% 20%,#646A652B,transparent 52%),radial-gradient(ellipse at 9% 90%,#5056521F,transparent 55%),linear-gradient(130deg,#101110 0%,#1D201E 48%,#303431 100%);
+ --section-muted:#E2E6DC;
+ --section-border:#B9C9AD55;
+ background:radial-gradient(ellipse at 88% 14%,#45664D4A,transparent 53%),radial-gradient(ellipse at 7% 92%,#89775126,transparent 48%),linear-gradient(130deg,#111513 0%,#202823 53%,#303A32 100%);
  color:var(--section-ink);
 }
 :root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(h1,h2,h3,.lead,.small,.kicker,.feature-list){color:var(--section-ink)}
 :root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(.lead,.small){color:var(--section-muted)}
-:root body[data-experience="public"] #home.hero h1 em{color:#D8D5CF;text-shadow:0 6px 36px #D8D5CF18}
-:root body[data-experience="public"] #home.hero .kicker{color:#E4E3DF;border-color:#D8D5CF42;background:#D8D5CF09}
+:root body[data-experience="public"] #home.hero h1 em{color:#D6E1C3;text-shadow:0 6px 36px #D6E1C318}
+:root body[data-experience="public"] #home.hero .kicker{color:#DCE6CF;border-color:#B9C9AD50;background:#B9C9AD0B}
 :root body[data-experience="public"] #home.hero::after{border-color:#D8D5CF25;box-shadow:0 0 0 45px #D8D5CF09,0 0 0 90px #D8D5CF05}
-:root body[data-experience="public"] #home.hero .care-panel{background:linear-gradient(155deg,#FFFFFF0D,#FFFFFF03);border-color:#D8D5CF4D;box-shadow:inset 0 1px 0 #FFFFFF20,0 30px 70px #11111140}
-:root body[data-experience="public"] #home.hero .care-centre{color:#F8F7F4;background:radial-gradient(ellipse,#242825 45%,transparent 72%)}
-:root body[data-experience="public"] #home.hero .care-centre em{color:#D8D5CF}
-:root body[data-experience="public"] #home.hero .care-ring{border-color:#D8D5CF65;box-shadow:inset 0 0 28px #D8D5CF06}
-:root body[data-experience="public"] #home.hero .care-satellite{background:#D8D5CF;color:#292D2B;border-color:#F8F7F480;box-shadow:0 10px 25px #11111140}
-:root body[data-experience="public"] #home.hero .satellite-2{background:#E6E3DE}
-:root body[data-experience="public"] #home.hero .satellite-3{background:#C9CDC9}
-:root body[data-experience="public"] #home.hero .care-paths a{color:#F8F7F4;border-color:#D8D5CF40}
-:root body[data-experience="public"] #home.hero .care-paths :is(.care-path-label,.experience-icon,.experience-icon-wrap){color:#D8D5CF}
+:root body[data-experience="public"] #home.hero .care-panel{background:linear-gradient(155deg,#D8E6CD14,#FFFFFF04 65%,#C8AE7F0B);border-color:#C3D0B64D;box-shadow:inset 0 1px 0 #FFFFFF20,0 30px 70px #10151055}
+:root body[data-experience="public"] #home.hero .care-centre{color:#F8F7F4;background:radial-gradient(ellipse,#28382F 45%,transparent 72%)}
+:root body[data-experience="public"] #home.hero .care-centre em{color:#D6E1C3}
+:root body[data-experience="public"] #home.hero .care-ring{border-color:#B9C9AD65;box-shadow:inset 0 0 28px #D6E1C306}
+:root body[data-experience="public"] #home.hero .care-satellite{background:#CEDBC2;color:#263B2D;border-color:#F8F7F480;box-shadow:0 10px 25px #11111140}
+:root body[data-experience="public"] #home.hero .satellite-2{background:#E7D9BE;color:#4B4132}
+:root body[data-experience="public"] #home.hero .satellite-3{background:#D6DFDC;color:#30453D}
+:root body[data-experience="public"] #home.hero .care-paths a{color:#F8F7F4;border-color:#B9C9AD40}
+:root body[data-experience="public"] #home.hero .care-paths :is(.care-path-label,.experience-icon,.experience-icon-wrap){color:#D6E1C3}
 :root body[data-experience="public"] #mediation.mediation-section::after{border-color:#D8D5CF24;box-shadow:0 0 0 40px #D8D5CF09}
-:root body[data-experience="public"] #mediation.mediation-section .mediation-art{background:#FFFFFF06;color:#D8D5CF;border-color:#D8D5CF45}
+:root body[data-experience="public"] #mediation.mediation-section .mediation-art{background:#D5B98909;color:#E6D2AA;border-color:#D5B98955}
 :root body[data-experience="public"] #mediation.mediation-section .mediation-art::after{border-color:#D8D5CF35}
 :root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .experience-heading-icon{color:#E4E3DF;background:#FFFFFF0B;border-color:#D8D5CF55}
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li{border-color:#D8D5CF40}
@@ -37,13 +37,13 @@
 :root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(a,button):focus-visible{outline-color:#F8F7F4}
 /* Let's connect: a noticeably lighter charcoal family, without changing the outer section or map. */
 :root body[data-experience="public"] #contact .contactbox{
- --contact-text:#292D2B;--contact-muted:#414641;--contact-line:#858B85;--contact-button:#303431;--contact-button-text:#F8F7F4;
- background:linear-gradient(145deg,#BFC2BD,#D7D8D4);color:var(--contact-text);
+ --contact-text:#24352B;--contact-muted:#3D4B40;--contact-line:#7C8C7E;--contact-button:#293C31;--contact-button-text:#F8F7F4;
+ background:radial-gradient(ellipse at 100% 0%,#E8DFCB66,transparent 65%),linear-gradient(145deg,#BFC9BE,#D7DCD1);color:var(--contact-text);
  border:1px solid #A5AAA4;box-shadow:0 12px 32px #1C1C1C0D;
 }
 :root[data-wellness-theme="dark"] body[data-experience="public"] #contact .contactbox{
  --contact-text:#F8F7F4;--contact-muted:#E0E2DD;--contact-line:#B8BDB7;--contact-button:#F8F7F4;--contact-button-text:#292D2B;
- background:linear-gradient(145deg,#2B2E2C,#393D3A);border-color:#777E77;box-shadow:0 12px 32px #11111126;
+ background:radial-gradient(ellipse at 90% 10%,#88764D20,transparent 60%),linear-gradient(145deg,#29352D,#3B463D);border-color:#777E77;box-shadow:0 12px 32px #11111126;
 }
 :root body[data-experience="public"] #contact .contactbox :is(strong,p,a){color:var(--contact-text)}
 :root body[data-experience="public"] #contact .contactbox .small{color:var(--contact-muted)}
@@ -57,7 +57,7 @@
 /* Dark charcoal footer and mobile navigation, scoped to the original public site. */
 :root body[data-experience="public"] .footer,
 :root[data-wellness-theme="dark"] body[data-experience="public"] .footer {
- background:radial-gradient(ellipse at 90% 90%,#50565220,transparent 60%),linear-gradient(130deg,#101110,#1D201E);
+ background:radial-gradient(ellipse at 93% 92%,#45664D3B,transparent 58%),radial-gradient(ellipse at 8% 0%,#89775119,transparent 48%),linear-gradient(130deg,#101512,#202923);
  color:#F8F7F4;border-top:1px solid #D8D5CF30;
 }
 :root body[data-experience="public"] .footer :is(strong,h2,h3,p,a) {color:#F8F7F4}
@@ -67,12 +67,33 @@
 :root body[data-experience="public"] .footer :is(.experience-icon,.polish-icon,.social-brand-icon) {color:inherit}
 :root body[data-experience="public"] .mobile-dock,
 :root[data-wellness-theme="dark"] body[data-experience="public"] .mobile-dock {
- background:#171917;color:#F8F7F4;border-top:1px solid #D8D5CF40;box-shadow:0 -6px 24px #10111026;
+ background:linear-gradient(115deg,#171D19,#232E26);color:#F8F7F4;border-top:1px solid #B9C9AD50;box-shadow:0 -6px 24px #10111026;
 }
 :root body[data-experience="public"] .mobile-dock a,
 :root[data-wellness-theme="dark"] body[data-experience="public"] .mobile-dock a {color:#F8F7F4}
 :root body[data-experience="public"] .mobile-dock a:is([aria-current],:hover,:focus-visible) {
- background:#303431;color:#F8F7F4;box-shadow:inset 0 0 0 1px #D8D5CF55;
+ background:#35453A;color:#F8F7F4;box-shadow:inset 0 0 0 1px #C6AB7966;
 }
 :root body[data-experience="public"] .mobile-dock a svg {color:inherit}
 :root body[data-experience="public"] :is(.footer,.mobile-dock) :is(a,button):focus-visible {outline-color:#F8F7F4}
+
+/* Harmonise the charcoal surfaces with the site's original sage and warm natural accents.
+   No changes to starfield, animation timing or decorative motion. */
+:root body[data-experience="public"] #mediation.mediation-section{
+ background:radial-gradient(ellipse at 12% 35%,#846B5040,transparent 55%),radial-gradient(ellipse at 93% 85%,#49634B35,transparent 57%),linear-gradient(130deg,#171917,#262B26 58%,#343B33);
+}
+:root body[data-experience="public"] #mediation.mediation-section .kicker,
+:root body[data-experience="public"] #mediation.mediation-section .feature-list li::before,
+:root body[data-experience="public"] #mediation.mediation-section .feature-list li>:is(.experience-icon,.experience-icon-wrap){color:#E6D2AA}
+:root body[data-experience="public"] #mediation.mediation-section .experience-heading-icon{color:#E6D2AA;background:#D5B98912;border-color:#D5B98950}
+:root body[data-experience="public"] #home.hero .experience-heading-icon{color:#D6E1C3;background:#B9C9AD12;border-color:#B9C9AD50}
+:root body[data-experience="public"] #home.hero .care-paths a:hover{background:#B9C9AD12;border-color:#B9C9AD80}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline):hover{background:#DFE8D4;border-color:#DFE8D4}
+:root body[data-experience="public"] #mediation.mediation-section .btn:not(.outline):hover{background:#E7D9BE;border-color:#E7D9BE}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline:hover{border-color:#D5B989;background:#D5B98912}
+:root body[data-experience="public"] .footer{border-top-color:#B9C9AD45}
+:root body[data-experience="public"] .footer strong{color:#D6E1C3}
+:root body[data-experience="public"] .footer-links .experience-icon{color:#C3D0B6}
+:root body[data-experience="public"] .footer-links a:hover{text-decoration-color:#D5B989}
+:root body[data-experience="public"] .mobile-dock a[aria-current] svg{color:#D6E1C3}
+:root body[data-experience="public"] .mobile-dock a[aria-current]{border-radius:10px}
