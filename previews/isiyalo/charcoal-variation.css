@@ -15,8 +15,8 @@
 :root body[data-experience="public"] #home.hero .kicker{color:#E2E2E2;border-color:#C4C4C450;background:#C4C4C40B}
 :root body[data-experience="public"] #home.hero::after{border-color:#D5D5D525;box-shadow:0 0 0 45px #D5D5D509,0 0 0 90px #D5D5D505}
 :root body[data-experience="public"] #home.hero .care-panel{background:linear-gradient(155deg,#E1E1E114,#FFFFFF04 65%,#B0B0B00B);border-color:#CBCBCB4D;box-shadow:inset 0 1px 0 #FFFFFF20,0 30px 70px #14141455}
-:root body[data-experience="public"] #home.hero .care-centre{color:#F7F7F7;background:radial-gradient(ellipse,#343434 45%,transparent 72%)}
-:root body[data-experience="public"] #home.hero .care-centre em{color:#DCDCDC}
+:root body[data-experience="public"] #home.hero .care-centre{color:#FFFFFF;background:radial-gradient(ellipse,#343434 45%,transparent 72%)}
+:root body[data-experience="public"] #home.hero .care-centre em{color:#AFC995}
 :root body[data-experience="public"] #home.hero .care-ring{border-color:#C4C4C465;box-shadow:inset 0 0 28px #DCDCDC06}
 :root body[data-experience="public"] #home.hero .care-satellite{background:#D6D6D6;color:#363636;border-color:#F7F7F780;box-shadow:0 10px 25px #11111140}
 :root body[data-experience="public"] #home.hero .satellite-2{background:#DADADA;color:#424242}
@@ -155,6 +155,13 @@
  background:linear-gradient(135deg,#080808 0%,#141414 52%,#222222 100%);
 }
 :root body[data-experience="public"] #home.hero h1,
-:root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero h1 {color:#C9DEB0}
+:root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero h1 {color:#FFFFFF}
 :root body[data-experience="public"] #home.hero h1 em,
 :root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero h1 em {color:#AFC995;text-shadow:none}
+
+/* Approved hero text accents: white headline, sage text, red small hearts. */
+html body #home.hero .kicker {color:#C9DEB0 !important}
+html body #home.hero .kicker .experience-icon-wrap,
+html body #home.hero .kicker .experience-icon,
+html body #home.hero .kicker svg {color:#E35D64 !important}
+html body #home.hero .kicker svg {stroke:currentColor !important}
