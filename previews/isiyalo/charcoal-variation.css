@@ -1,7 +1,7 @@
 /* Original Isiyalo design: targeted charcoal colour variations.
    Backup: backup/isiyalo-original-2026-12-11-before-charcoal.
    Only the selected sections, footer and bottom navigation are affected. Starfield, motion, layout and branding are untouched. */
-:root body[data-experience="public"] #mediation.mediation-section{
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section){
  --section-charcoal:#121212;
  --section-ink:#F7F7F7;
  --section-muted:#E4E4E4;
@@ -9,20 +9,32 @@
  background:radial-gradient(ellipse at 88% 14%,#5D5D5D4A,transparent 53%),radial-gradient(ellipse at 7% 92%,#78787826,transparent 48%),linear-gradient(130deg,#141414 0%,#262626 53%,#373737 100%);
  color:var(--section-ink);
 }
-:root body[data-experience="public"] #mediation.mediation-section :is(h1,h2,h3,.lead,.small,.kicker,.feature-list){color:var(--section-ink)}
-:root body[data-experience="public"] #mediation.mediation-section :is(.lead,.small){color:var(--section-muted)}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(h1,h2,h3,.lead,.small,.kicker,.feature-list){color:var(--section-ink)}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(.lead,.small){color:var(--section-muted)}
+:root body[data-experience="public"] #home.hero h1 em{color:#DCDCDC;text-shadow:0 6px 36px #DCDCDC18}
+:root body[data-experience="public"] #home.hero .kicker{color:#E2E2E2;border-color:#C4C4C450;background:#C4C4C40B}
+:root body[data-experience="public"] #home.hero::after{border-color:#D5D5D525;box-shadow:0 0 0 45px #D5D5D509,0 0 0 90px #D5D5D505}
+:root body[data-experience="public"] #home.hero .care-panel{background:linear-gradient(155deg,#E1E1E114,#FFFFFF04 65%,#B0B0B00B);border-color:#CBCBCB4D;box-shadow:inset 0 1px 0 #FFFFFF20,0 30px 70px #14141455}
+:root body[data-experience="public"] #home.hero .care-centre{color:#F7F7F7;background:radial-gradient(ellipse,#343434 45%,transparent 72%)}
+:root body[data-experience="public"] #home.hero .care-centre em{color:#DCDCDC}
+:root body[data-experience="public"] #home.hero .care-ring{border-color:#C4C4C465;box-shadow:inset 0 0 28px #DCDCDC06}
+:root body[data-experience="public"] #home.hero .care-satellite{background:#D6D6D6;color:#363636;border-color:#F7F7F780;box-shadow:0 10px 25px #11111140}
+:root body[data-experience="public"] #home.hero .satellite-2{background:#DADADA;color:#424242}
+:root body[data-experience="public"] #home.hero .satellite-3{background:#DDDDDD;color:#404040}
+:root body[data-experience="public"] #home.hero .care-paths a{color:#F7F7F7;border-color:#C4C4C440}
+:root body[data-experience="public"] #home.hero .care-paths :is(.care-path-label,.experience-icon,.experience-icon-wrap){color:#DCDCDC}
 :root body[data-experience="public"] #mediation.mediation-section::after{border-color:#D5D5D524;box-shadow:0 0 0 40px #D5D5D509}
 :root body[data-experience="public"] #mediation.mediation-section .mediation-art{background:#BBBBBB09;color:#D3D3D3;border-color:#BBBBBB55}
 :root body[data-experience="public"] #mediation.mediation-section .mediation-art::after{border-color:#D5D5D535}
-:root body[data-experience="public"] #mediation.mediation-section .experience-heading-icon{color:#E3E3E3;background:#FFFFFF0B;border-color:#D5D5D555}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .experience-heading-icon{color:#E3E3E3;background:#FFFFFF0B;border-color:#D5D5D555}
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li{border-color:#D5D5D540}
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li::before,
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li>:is(.experience-icon,.experience-icon-wrap){color:#D5D5D5}
-:root body[data-experience="public"] #mediation.mediation-section .btn:not(.outline){background:#F7F7F7;color:#1C1C1C;border-color:#F7F7F7}
-:root body[data-experience="public"] #mediation.mediation-section .btn:not(.outline):hover{background:#D5D5D5;color:#1C1C1C;border-color:#D5D5D5}
-:root body[data-experience="public"] #mediation.mediation-section .btn.outline{color:#F7F7F7;background:transparent;border-color:#D5D5D5}
-:root body[data-experience="public"] #mediation.mediation-section .btn.outline:hover{background:#FFFFFF10;color:#F7F7F7;border-color:#F7F7F7}
-:root body[data-experience="public"] #mediation.mediation-section :is(a,button):focus-visible{outline-color:#F7F7F7}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline){background:#F7F7F7;color:#1C1C1C;border-color:#F7F7F7}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline):hover{background:#D5D5D5;color:#1C1C1C;border-color:#D5D5D5}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline{color:#F7F7F7;background:transparent;border-color:#D5D5D5}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline:hover{background:#FFFFFF10;color:#F7F7F7;border-color:#F7F7F7}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) :is(a,button):focus-visible{outline-color:#F7F7F7}
 /* Let's connect: a noticeably lighter charcoal family, without changing the outer section or map. */
 :root body[data-experience="public"] #contact .contactbox{
  --contact-text:#313131;--contact-muted:#474747;--contact-line:#888888;--contact-button:#373737;--contact-button-text:#F7F7F7;
@@ -73,9 +85,11 @@
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li::before,
 :root body[data-experience="public"] #mediation.mediation-section .feature-list li>:is(.experience-icon,.experience-icon-wrap){color:#D3D3D3}
 :root body[data-experience="public"] #mediation.mediation-section .experience-heading-icon{color:#D3D3D3;background:#BBBBBB12;border-color:#BBBBBB50}
-:root body[data-experience="public"] #mediation.mediation-section .btn:not(.outline):hover{background:#E5E5E5;border-color:#E5E5E5}
+:root body[data-experience="public"] #home.hero .experience-heading-icon{color:#DCDCDC;background:#C4C4C412;border-color:#C4C4C450}
+:root body[data-experience="public"] #home.hero .care-paths a:hover{background:#C4C4C412;border-color:#C4C4C480}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn:not(.outline):hover{background:#E5E5E5;border-color:#E5E5E5}
 :root body[data-experience="public"] #mediation.mediation-section .btn:not(.outline):hover{background:#DADADA;border-color:#DADADA}
-:root body[data-experience="public"] #mediation.mediation-section .btn.outline:hover{border-color:#BBBBBB;background:#BBBBBB12}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .btn.outline:hover{border-color:#BBBBBB;background:#BBBBBB12}
 :root body[data-experience="public"] .footer{border-top-color:#C4C4C445}
 :root body[data-experience="public"] .footer strong{color:#DCDCDC}
 :root body[data-experience="public"] .footer-links .experience-icon{color:#CBCBCB}
@@ -84,15 +98,21 @@
 :root body[data-experience="public"] .mobile-dock a[aria-current]{border-radius:10px}
 
 /* Final neutral black-charcoal surfaces. Original starfield remains unchanged. */
-:root body[data-experience="public"] #mediation.mediation-section {
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) {
  background:linear-gradient(135deg,#080808 0%,#141414 52%,#222222 100%);
  --section-ink:#F5F5F5;--section-muted:#D9D9D9;--section-border:#BDBDBD55;
  color:#F5F5F5;
 }
-:root body[data-experience="public"] #mediation.mediation-section .experience-orb{
+:root body[data-experience="public"] #home.hero .care-panel{
+ background:linear-gradient(155deg,#FFFFFF12,#FFFFFF04);
+ border-color:#BDBDBD55;
+}
+:root body[data-experience="public"] #home.hero .care-centre{background:radial-gradient(ellipse,#242424 45%,transparent 72%)}
+:root body[data-experience="public"] :is(#home.hero,#mediation.mediation-section) .experience-orb{
  background:radial-gradient(circle at 35% 30%,#BDBDBD12,transparent 69%);
  border-color:#BDBDBD26;box-shadow:inset 0 0 60px #FFFFFF05;
 }
+:root body[data-experience="public"] #home.hero::before{background-image:radial-gradient(#E5E5E524 .65px,transparent .65px)}
 :root body[data-experience="public"] #contact .contactbox,
 :root[data-wellness-theme="dark"] body[data-experience="public"] #contact .contactbox{
  --contact-text:#F5F5F5;--contact-muted:#D9D9D9;--contact-line:#999999;
@@ -112,7 +132,7 @@
  background:#292929;box-shadow:inset 0 0 0 1px #777777;
 }
 
-/* Restore the original green hero; add distinct, coordinated icon colours.
+/* Preserve the three approved coloured floating icons.
    The existing starfield and floating motion are not changed. */
 :root body[data-experience="public"] #home.hero .satellite-1{
  background:linear-gradient(145deg,#DDEAD3,#B9CFAE);
@@ -128,11 +148,13 @@
 }
 :root body[data-experience="public"] #home.hero .care-satellite svg{stroke:currentColor}
 
-/* Explicitly restore the original forest-green homepage hero in both themes. */
+
+/* Charcoal background; only the main headline is green, not the hero surface. */
 :root body[data-experience="public"] #home.hero,
 :root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero {
- background:radial-gradient(ellipse at 9% 90%,#6f784c45,transparent 52%),radial-gradient(ellipse at 88% 20%,#61906366,transparent 46%),linear-gradient(130deg,#10271f,#234a37);
- color:#faf9f4;
+ background:linear-gradient(135deg,#080808 0%,#141414 52%,#222222 100%);
 }
-:root body[data-experience="public"] #home.hero h1 {color:#faf9f4}
-:root body[data-experience="public"] #home.hero h1 em {color:#dae6b9}
+:root body[data-experience="public"] #home.hero h1,
+:root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero h1 {color:#C9DEB0}
+:root body[data-experience="public"] #home.hero h1 em,
+:root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero h1 em {color:#AFC995;text-shadow:none}
