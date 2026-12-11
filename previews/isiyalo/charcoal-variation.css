@@ -127,3 +127,12 @@
  color:#4B5C91;border-color:#D3DBEE;
 }
 :root body[data-experience="public"] #home.hero .care-satellite svg{stroke:currentColor}
+
+/* Explicitly restore the original forest-green homepage hero in both themes. */
+:root body[data-experience="public"] #home.hero,
+:root[data-wellness-theme="dark"] body[data-experience="public"] #home.hero {
+ background:radial-gradient(ellipse at 9% 90%,#6f784c45,transparent 52%),radial-gradient(ellipse at 88% 20%,#61906366,transparent 46%),linear-gradient(130deg,#10271f,#234a37);
+ color:#faf9f4;
+}
+:root body[data-experience="public"] #home.hero h1 {color:#faf9f4}
+:root body[data-experience="public"] #home.hero h1 em {color:#dae6b9}
