@@ -1,0 +1,16 @@
+Isiyalo Wellness Centre
+Confirm your email change
+
+A change to your Isiyalo account email address has been requested. Use this secure link to confirm the email change.
+
+Confirm email change: {{ .ConfirmationURL }}
+
+If you did not request this change, do not use this link. Call the centre as soon as possible.
+
+With care,
+The Isiyalo team
+
+Call 081 346 8914
+36204 Copper Street, Protea Glen, Johannesburg
+
+Please keep medical, counselling and other sensitive information out of email.

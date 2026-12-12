@@ -1,0 +1,7 @@
+# Admin verifies Bearer JWT through remote Auth and current authoritative RLS.
+[functions.isiyalo-email-admin]
+verify_jwt = false
+
+# Provider webhooks are authenticated by raw-body Svix HMAC, not a Supabase JWT.
+[functions.isiyalo-email-webhook]
+verify_jwt = false

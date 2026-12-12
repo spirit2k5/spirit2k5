@@ -24,6 +24,7 @@ on:
       - 'previews/**/*.js'
       - 'integrations/isiyalo-intake/**'
       - 'integrations/isiyalo-calendar/**'
+      - 'integrations/isiyalo-email/**'
       - 'tests/isiyalo-*.test.cjs'
       - '.github/workflows/studio-seo-check.yml'
   pull_request:
@@ -48,6 +49,7 @@ on:
       - 'previews/**/*.js'
       - 'integrations/isiyalo-intake/**'
       - 'integrations/isiyalo-calendar/**'
+      - 'integrations/isiyalo-email/**'
       - 'tests/isiyalo-*.test.cjs'
       - '.github/workflows/studio-seo-check.yml'
 
@@ -79,6 +81,9 @@ jobs:
           node --check previews/isiyalo/visual-motion.js
           node --check previews/isiyalo/experience.js
           node --check previews/isiyalo/staff.js
+          node --check previews/isiyalo/email-admin.js
+          node --test integrations/isiyalo-email/tests/*.test.mjs
+          node --test integrations/isiyalo-email/templates/tests/*.test.mjs
           node --check previews/isiyalo/calendar-core.js
           node --check previews/isiyalo/availability.js
           node --test tests/isiyalo-*.test.cjs

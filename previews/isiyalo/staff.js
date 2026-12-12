@@ -8,7 +8,7 @@
   const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);box.classList.toggle('error',error);};
   const personName=id=>state.people.find(p=>p.id===id)?.display_name||'Practitioner';
   const roomName=id=>state.rooms.find(r=>r.id===id)?.name||'No room';
-  function resetView(){selectedDay=null;$('staff-month-grid')?.replaceChildren();$('staff-day-agenda')?.replaceChildren();$('staff-month-agenda')?.replaceChildren();staffTab='overview';$('staff-request-list')?.replaceChildren();$('staff-request-count')?.replaceChildren();$('staff-admin-summary')?.replaceChildren();$('staff-admin-agenda')?.replaceChildren();++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
+  function resetView(){window.IsiyaloEmailAdmin?.reset();selectedDay=null;$('staff-month-grid')?.replaceChildren();$('staff-day-agenda')?.replaceChildren();$('staff-month-agenda')?.replaceChildren();staffTab='overview';$('staff-request-list')?.replaceChildren();$('staff-request-count')?.replaceChildren();$('staff-admin-summary')?.replaceChildren();$('staff-admin-agenda')?.replaceChildren();++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
   function setupClient(){if(client)return client;if(!config?.enabled||!window.supabase)throw Error('The staff connection is unavailable. Please contact the centre.');client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});const owner=client;client.auth.onAuthStateChange(event=>{if(client===owner&&event==='SIGNED_OUT'&&!state.demo){resetView();}});return client;}
   function monthBounds(day){
     const first=day.slice(0,7)+'-01',d=new Date(first+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);
@@ -205,8 +205,14 @@
     decorateStaffButtons();
   }
 
+  async function emailAdminRequest(record){
+    if(state.demo||!isAdmin()||!client)throw Error('An active administrator login is required.');
+    const {data,error}=await client.auth.getSession();if(error||!data?.session)throw Error('Please sign in again.');
+    const response=await fetch(config.url+'/functions/v1/isiyalo-email-admin',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(record),credentials:'omit',referrerPolicy:'no-referrer'});
+    const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw Error(result.message||'Email management is unavailable.');return result;
+  }
   function showWorkspace(){
-    $('login-view').hidden=true;$('password-view').hidden=true;$('workspace-view').hidden=false;$('team-admin').hidden=!isAdmin();
+    $('login-view').hidden=true;$('password-view').hidden=true;$('workspace-view').hidden=false;$('team-admin').hidden=!isAdmin();if(isAdmin())window.IsiyaloEmailAdmin?.connect({demo:state.demo,request:emailAdminRequest});else window.IsiyaloEmailAdmin?.reset();
     document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!isAdmin());
     $('user-label').textContent=(isAdmin()?'Centre administrator':'Practitioner')+' · '+(state.demo?'Demo account':state.user.email);
     $('demo-label').hidden=!state.demo;

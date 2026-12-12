@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Review manifest only. File references are not a Supabase API payload. No settings are applied by this build.",
+  "senderName": "Isiyalo Wellness Centre",
+  "senderEmail": "noreply@isiyalowellness.co.za",
+  "replyTo": null,
+  "deploymentBlocker": "Production still serves a different older website and has no verified account/callback routes. Verify the deployed auth flow, Site URL and exact redirect allow-list before enabling these templates.",
+  "plainTextLimitation": "The provider template settings expose HTML content. Companion .txt files are review sources and are not automatically installed. Verify received MIME or use a separately reviewed Send Email Hook for guaranteed custom multipart plain text.",
+  "templates": {
+    "confirmation": {
+      "subject": "Confirm your email address | Isiyalo",
+      "subjectSetting": "mailer_subjects_confirmation",
+      "htmlFile": "auth/confirmation.html",
+      "htmlSetting": "mailer_templates_confirmation_content",
+      "plainTextSourceFile": "auth/confirmation.txt"
+    },
+    "invite": {
+      "subject": "You are invited to Isiyalo | Isiyalo",
+      "subjectSetting": "mailer_subjects_invite",
+      "htmlFile": "auth/invite.html",
+      "htmlSetting": "mailer_templates_invite_content",
+      "plainTextSourceFile": "auth/invite.txt"
+    },
+    "magic_link": {
+      "subject": "Your secure sign-in link | Isiyalo",
+      "subjectSetting": "mailer_subjects_magic_link",
+      "htmlFile": "auth/magic_link.html",
+      "htmlSetting": "mailer_templates_magic_link_content",
+      "plainTextSourceFile": "auth/magic_link.txt"
+    },
+    "recovery": {
+      "subject": "Reset your password | Isiyalo",
+      "subjectSetting": "mailer_subjects_recovery",
+      "htmlFile": "auth/recovery.html",
+      "htmlSetting": "mailer_templates_recovery_content",
+      "plainTextSourceFile": "auth/recovery.txt"
+    },
+    "email_change": {
+      "subject": "Confirm your email change | Isiyalo",
+      "subjectSetting": "mailer_subjects_email_change",
+      "htmlFile": "auth/email_change.html",
+      "htmlSetting": "mailer_templates_email_change_content",
+      "plainTextSourceFile": "auth/email_change.txt"
+    },
+    "reauthentication": {
+      "subject": "Your account verification code | Isiyalo",
+      "subjectSetting": "mailer_subjects_reauthentication",
+      "htmlFile": "auth/reauthentication.html",
+      "htmlSetting": "mailer_templates_reauthentication_content",
+      "plainTextSourceFile": "auth/reauthentication.txt"
+    },
+    "password_changed_notification": {
+      "subject": "Your password was changed | Isiyalo",
+      "subjectSetting": "mailer_subjects_password_changed_notification",
+      "htmlFile": "auth/password_changed_notification.html",
+      "htmlSetting": "mailer_templates_password_changed_notification_content",
+      "plainTextSourceFile": "auth/password_changed_notification.txt",
+      "enabledSetting": "mailer_notifications_password_changed_enabled",
+      "enabledByThisManifest": false
+    },
+    "email_changed_notification": {
+      "subject": "Your account email address was changed | Isiyalo",
+      "subjectSetting": "mailer_subjects_email_changed_notification",
+      "htmlFile": "auth/email_changed_notification.html",
+      "htmlSetting": "mailer_templates_email_changed_notification_content",
+      "plainTextSourceFile": "auth/email_changed_notification.txt",
+      "enabledSetting": "mailer_notifications_email_changed_enabled",
+      "enabledByThisManifest": false
+    }
+  }
+}
