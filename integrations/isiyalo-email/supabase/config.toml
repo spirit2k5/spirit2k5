@@ -13,3 +13,7 @@ verify_jwt = false
 # Recovery requests have fixed recipients resolved server-side, generic responses and durable rate limits.
 [functions.isiyalo-password-reset]
 verify_jwt = false
+
+# Email-first client registration: bounded requests, private rate limits and email proof.
+[functions.isiyalo-client-registration]
+verify_jwt = false
