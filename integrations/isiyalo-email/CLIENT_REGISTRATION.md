@@ -12,4 +12,4 @@ Apply `client-registration.sql` after the earlier email/client-contact/recovery 
 
 Hosted rollback tests are in `tests/client-registration-database.sql`; Node helper/frontend checks use the existing test globs. Deployment and a controlled real verification/password/profile/sign-in check must be recorded separately from source tests. Preserve delivery history while removing disposable test accounts and their private registration rows.
 
-Clinical intake, public calendars and online appointment requests remain under their existing launch settings. Creating a client account does not confirm an appointment or consent to treatment.
+Signed-in client appointment requests are enabled through `../isiyalo-calendar/CLIENT_BOOKING.md`. Clinical intake and anonymous public calendars retain their existing launch settings. Creating a client account does not confirm an appointment or consent to treatment.

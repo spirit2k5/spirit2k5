@@ -32,10 +32,11 @@ function show(id){
 }
 function controls(disabled){
   // Navigation and sign-out can cancel a pending request.
-  document.querySelectorAll('form button,form input,#verify-registration-button').forEach(node=>node.disabled=disabled);
+  document.querySelectorAll('form button,form input,#verify-registration-button').forEach(node=>{if(!node.closest?.('#client-booking-form'))node.disabled=disabled;});
 }
 function clearPasswords(){for(const id of ['client-password','setup-password','setup-confirm'])$(id).value='';}
 function clearLocal(){
+  window.IsiyaloClientBooking?.reset();
   epoch++;operation=null;expectedAuth=null;user=null;passwordSetup=false;linkToken=null;
   document.querySelectorAll('form').forEach(form=>form.reset());
   clearPasswords();$('client-welcome').textContent='Your account';controls(false);
@@ -105,7 +106,7 @@ async function loadProfile(op,choosePassword=false,requiredId=null){
   if(!current(op))return false;
   if(result.error)throw Error('Unable to access your account. Contact the centre.');
   user=candidate;passwordSetup=false;
-  if(result.data){$('client-welcome').textContent='Welcome, '+result.data.full_name;show('client-home');}
+  if(result.data){$('client-welcome').textContent='Welcome, '+result.data.full_name;show('client-home');window.IsiyaloClientBooking?.connect({client:sdk(),userId:candidate.id});}
   else show('profile-panel');
   return true;
 }
