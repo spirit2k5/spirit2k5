@@ -1,5 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
 import {validateInvitation,activationUrl,InputError} from './validation.mjs';
+import {sendInvitationEmail} from './invite-email.mjs';
 
 const ALLOWED_ORIGIN='https://spirit2k5.co.za';
 const reply=(status:number,body:Record<string,unknown>,origin:string|null)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff',...(origin===ALLOWED_ORIGIN?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}:{})}});
@@ -66,7 +67,11 @@ Deno.serve(async(req:Request)=>{
     const finalized=await admin.rpc('isiyalo_complete_team_invitation',{invitation_id:id,new_user_id:newUser.id,member_role:input.role,member_display_name:input.displayName,member_profession:input.profession});
     if(finalized.error)throw new Error('Membership creation failed');
     reservationId=null;createdUserId=null;
-    return reply(201,{ok:true,userId:newUser.id,practitionerId:finalized.data,activationUrl:link},origin);
+    // Membership is committed. Email failure must retain the account and private
+    // fallback link; repeating account creation would produce a conflicting user.
+    let emailStatus='unavailable';
+    try{emailStatus=await sendInvitationEmail({admin,apiKey:Deno.env.get('RESEND_API_KEY'),invitationId:id,destination:link});}catch{/* Keep the successful invitation available for manual handoff. */}
+    return reply(201,{ok:true,userId:newUser.id,practitionerId:finalized.data,activationUrl:link,emailStatus},origin);
   }catch(err){
     try{await release(true);}catch{/* Retain reservation for trusted owner review. */}
     // No tokens, email addresses, profiles or upstream errors are logged/returned.

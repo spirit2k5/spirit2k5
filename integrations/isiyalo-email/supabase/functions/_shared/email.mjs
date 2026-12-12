@@ -17,7 +17,7 @@ export async function readBoundedText(request,limit){
  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new InputError('Invalid UTF-8.');}
 }
 export const STATUSES=Object.freeze(['queued','sending','sent','delivered','delayed','failed','bounced','complained','suppressed','needs_review']);
-export const SEND_CATEGORIES=Object.freeze(['test','practitioner_booking_requested','admin_booking_requested','appointment_assigned','practitioner_appointment_cancelled']);
+export const SEND_CATEGORIES=Object.freeze(['test','practitioner_booking_requested','admin_booking_requested','appointment_assigned','practitioner_appointment_cancelled','admin_booking_accepted','admin_booking_declined']);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 function object(value){if(!value||Array.isArray(value)||typeof value!=='object')throw new InputError('Invalid fields.');return value;}

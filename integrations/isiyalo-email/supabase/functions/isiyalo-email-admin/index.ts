@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
-import {validateInput,InputError,BodyTooLarge,readBoundedText,sha256,providerOutcome,networkOutcome,SEND_CATEGORIES} from '../_shared/email.mjs';
-import {renderEmail,TEMPLATE_VERSION} from '../../../templates.mjs';
+import {validateInput,InputError,BodyTooLarge,readBoundedText} from '../_shared/email.mjs';
+import {dispatchOne} from '../_shared/dispatch.mjs';
 
 const ORIGINS=new Set(['https://spirit2k5.co.za','https://isiyalowellness.co.za','https://www.isiyalowellness.co.za']);
 const reply=(status:number,body:Record<string,unknown>,origin:string|null)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff',...(origin&&ORIGINS.has(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}:{})}});
@@ -68,30 +68,10 @@ Deno.serve(async(req:Request)=>{
    if(retried.data!==true)return reject(409,'retry_not_safe','Only a recent temporary failure can be retried safely. Review this entry before sending another message.',origin);
    id=input.id;
   }
-  // One claimed message per user action. No untested background scheduler.
-  const claimed=await admin.rpc('isiyalo_email_claim',{p_id:id});
-  if(claimed.error)throw new Error('Claim unavailable');
-  const message=claimed.data;
-  if(!message)return reply(200,{...await state(),message:'No eligible message is waiting to send.'},origin);
-  if(!SEND_CATEGORIES.includes(message.category))throw new Error('Unsupported template');
-  const rendered=renderEmail(message.category,message.template_data);
-  const payload={from:rendered.from,to:[message.recipient],subject:rendered.subject,html:rendered.html,text:rendered.text,...(message.reply_to?{reply_to:message.reply_to}:{})};
-  const serialized=JSON.stringify(payload);
-  // Hash the exact provider request including a version marker. Changed templates
-  // cannot silently alter the body under an existing provider idempotency key.
-  const digest=await sha256(`${TEMPLATE_VERSION}\n${serialized}`);
-  const prepared=await admin.rpc('isiyalo_email_prepare',{p_id:message.id,p_lease_id:message.lease_id,p_hash:digest,p_subject:rendered.subject});
-  if(prepared.error)throw new Error('Preparation unavailable');
-  if(prepared.data!==true)return reject(409,'review_required','This email needs review before it can be sent.',origin);
-  let outcome=networkOutcome();
-  try{
-   const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'Authorization':`Bearer ${resendKey}`,'Content-Type':'application/json','Idempotency-Key':message.idempotency_key},body:serialized,signal:AbortSignal.timeout(15000)});
-   let body=null;try{body=await sent.json();}catch{/* An ambiguous response retains the original key for a safe bounded retry. */}
-   outcome=providerOutcome(sent.status,body);
-  }catch{/* Never log request bodies, recipients, credentials or provider errors. */}
-  const finished=await admin.rpc('isiyalo_email_finish',{p_id:message.id,p_lease_id:message.lease_id,p_provider_id:outcome.providerId,p_failure:outcome.failure,p_retryable:outcome.retryable});
-  if(finished.error)return reject(503,'send_not_confirmed','The send result could not be recorded. Review history before retrying; the original delivery key is retained.',origin);
-  return reply(200,{...await state(),message:outcome.providerId?'Email accepted by the provider. Delivery is pending verification.':outcome.retryable?'Delivery is not confirmed. A safe retry is available for a limited time.':'The provider rejected this email. Review configuration before attempting a new message.'},origin);
+  const sent=await dispatchOne(admin,resendKey,id);
+  if(!sent.claimed)return reply(200,{...await state(),message:'No eligible message is waiting to send.'},origin);
+  if(sent.review)return reject(409,'review_required','This email needs review before it can be sent.',origin);
+  return reply(200,{...await state(),message:sent.outcome?.providerId?'Email accepted by the provider. Delivery is pending verification.':sent.outcome?.retryable?'Delivery is not confirmed. A safe retry is available for a limited time.':'The provider rejected this email. Review configuration before attempting a new message.'},origin);
  }catch(err){
   return reject(err instanceof BodyTooLarge?413:err instanceof InputError?400:503,err instanceof InputError?'invalid_input':'email_unavailable',err instanceof InputError?err.message:'Email administration is temporarily unavailable. Review history before retrying.',origin);
  }

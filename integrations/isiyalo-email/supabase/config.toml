@@ -5,3 +5,7 @@ verify_jwt = false
 # Provider webhooks are authenticated by raw-body Svix HMAC, not a Supabase JWT.
 [functions.isiyalo-email-webhook]
 verify_jwt = false
+
+# The private database scheduler supplies a five-minute, single-use token.
+[functions.isiyalo-email-worker]
+verify_jwt = false
