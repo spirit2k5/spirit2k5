@@ -13,8 +13,8 @@
   <script src="calendar-config.js" defer></script>
   <script src="vendor/supabase.min.js" defer></script>
   <script src="calendar-core.js" defer></script>
-  <script src="email-admin.js?v=20261212-2" defer></script>
-  <script src="staff.js?v=20261212-2" defer></script>
+  <script src="email-admin.js?v=20261212-3" defer></script>
+  <script src="staff.js?v=20261212-3" defer></script>
 <link rel="stylesheet" href="experience.css?v=20261206-1"/><link rel="stylesheet" href="ui-polish.css?v=20261210-fit6">
 <link rel="stylesheet" href="email-admin.css?v=20261211-1"></head>
 <body data-experience="workspace" data-experience-page="staff">
@@ -47,7 +47,7 @@
           <input id="login-password" name="password" type="password" autocomplete="current-password" required>
           <button id="login-submit" class="button full-width" type="submit">Sign in <span aria-hidden="true"><svg class="polish-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
         </form>
-        <p class="fine-print">Need access or help signing in? Contact your centre administrator. Practitioner accounts are created by the centre.</p>
+        <p class="fine-print"><a href="reset-password.html">Forgot your password?</a> Practitioner accounts are created by the centre. Contact your administrator if you need access.</p>
         <div class="demo-intro"><p class="eyebrow">Take a look around</p><p>Explore the workspace using clearly labelled sample data.</p><button id="demo-open" class="button button-outline full-width" type="button">Open preview with sample data</button><p class="fine-print">The preview does not sign you in or use real accounts or appointment records.</p></div>
       </div>
     </section>
@@ -99,11 +99,13 @@
           <form id="event-form">
             <div class="field-grid"><div class="admin-only"><label for="event-practitioner">Practitioner</label><select id="event-practitioner" required></select></div><div><label for="event-room">Room</label><select id="event-room" required></select></div><div><label for="event-start">Starts</label><input id="event-start" type="datetime-local" required></div><div><label for="event-end">Ends</label><input id="event-end" type="datetime-local" required></div></div>
             <label for="event-status">Type</label><select id="event-status"><option value="booked">Booked appointment</option><option value="blocked">Blocked time</option></select>
+            <fieldset id="booking-client-fields" class="admin-only" hidden disabled style="border:1px solid var(--line);padding:16px;border-radius:8px;margin:16px 0"><legend>Client appointment emails (optional)</legend><p class="fine-print">Contact details stay private to administration. A request is confirmed only after practitioner acceptance. Do not enter medical or counselling details here.</p><label for="booking-client-name">Client full name</label><input id="booking-client-name" autocomplete="off" maxlength="120"><label for="booking-client-email">Client email address</label><input id="booking-client-email" type="email" autocomplete="off" maxlength="254"><label class="check-label"><input id="booking-client-notifications" type="checkbox"><span>The client agrees to receive booking updates and appointment reminders at this email address.</span></label></fieldset>
             <label for="event-title">Private label <span class="optional">(optional)</span></label><input id="event-title" maxlength="120" autocomplete="off" aria-describedby="event-title-help"><p id="event-title-help" class="fine-print">Keep labels brief. Avoid including sensitive clinical information.</p>
             <label for="event-note">Private note <span class="optional">(optional)</span></label><textarea id="event-note" maxlength="500" rows="3"></textarea>
             <button class="button" type="submit">Add to calendar <span aria-hidden="true">+</span></button>
           </form>
           <div id="event-list" class="record-list" aria-label="Bookings and blocked times"></div>
+          <section id="client-contact-panel" class="panel" aria-labelledby="client-contact-heading" hidden><h3 id="client-contact-heading">Client appointment emails</h3><p id="client-contact-summary" class="muted"></p><p class="fine-print">These contact details are visible only to centre administration. Booking updates and reminders contain appointment details, without clinical notes.</p><form id="client-contact-form"><label for="client-contact-name">Client full name</label><input id="client-contact-name" autocomplete="off" maxlength="120"><label for="client-contact-email">Client email address</label><input id="client-contact-email" type="email" autocomplete="off" maxlength="254"><label class="check-label"><input id="client-contact-notifications" type="checkbox"><span>The client agrees to receive appointment emails at this address.</span></label><p class="fine-print">Uncheck appointment emails to stop future updates and reminders. To remove the contact, clear both fields and uncheck the box.</p><button class="button" type="submit">Save client email preferences</button><button id="client-contact-close" class="button button-outline" type="button">Close</button></form></section>
         </section>
       </div>
 

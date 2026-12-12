@@ -30,6 +30,7 @@ test('settings accept plain normalized addresses and exactly four boolean prefer
 test('dispatch has only existing source identifiers, never arbitrary recipient or clinical data',()=>{
  const id='80000000-0000-4000-8000-000000000001';
  assert.deepEqual(validateInput({action:'dispatch'}),{action:'dispatch'});
+ for(const category of ['booking_requested','appointment_confirmed','appointment_rescheduled','appointment_cancelled','appointment_reminder','practitioner_appointment_reminder','practitioner_invitation','password_reset'])assert.equal(validateInput({action:'history',category}).category,category);
  assert.deepEqual(validateInput({action:'dispatch',sourceType:'request',sourceId:id,recipientKind:'practitioner'}),{action:'dispatch',sourceType:'request',sourceId:id,recipientKind:'practitioner'});
  for(const value of [
   {action:'dispatch',sourceType:'client',sourceId:id,recipientKind:'client'},

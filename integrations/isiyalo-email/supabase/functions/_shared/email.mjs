@@ -17,7 +17,8 @@ export async function readBoundedText(request,limit){
  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new InputError('Invalid UTF-8.');}
 }
 export const STATUSES=Object.freeze(['queued','sending','sent','delivered','delayed','failed','bounced','complained','suppressed','needs_review']);
-export const SEND_CATEGORIES=Object.freeze(['test','practitioner_booking_requested','admin_booking_requested','appointment_assigned','practitioner_appointment_cancelled','admin_booking_accepted','admin_booking_declined']);
+export const SEND_CATEGORIES=Object.freeze(['test','practitioner_booking_requested','admin_booking_requested','appointment_assigned','practitioner_appointment_cancelled','admin_booking_accepted','admin_booking_declined','booking_requested','booking_declined','appointment_confirmed','appointment_rescheduled','appointment_cancelled','appointment_reminder','practitioner_appointment_reminder']);
+export const HISTORY_CATEGORIES=Object.freeze([...SEND_CATEGORIES,'practitioner_invitation','password_reset']);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 function object(value){if(!value||Array.isArray(value)||typeof value!=='object')throw new InputError('Invalid fields.');return value;}
@@ -38,7 +39,7 @@ export function validateInput(value){
   const search=v.search??'';
   if(typeof search!=='string'||search.length>80||!/^[a-zA-Z0-9@. +_\-]*$/.test(search))throw new InputError('Search by recipient email.');
   if(v.status&&!STATUSES.includes(v.status))throw new InputError('Unknown delivery status.');
-  if(v.category&&!SEND_CATEGORIES.includes(v.category))throw new InputError('Unknown email category.');
+  if(v.category&&!HISTORY_CATEGORIES.includes(v.category))throw new InputError('Unknown email category.');
   return {action:v.action,search:search.trim(),status:v.status||null,category:v.category||null};
  }
  if(v.action==='settings'){

@@ -37,6 +37,12 @@ const definitions = {
   security_notification: ['noreply', 'A security update for your Isiyalo account', 'Please review your account security', 'A security event affecting your account needs your attention. Review your account through your usual secure access. If you do not recognise the activity, call the centre. Never share your password or one-time codes.'],
 };
 
+// Explicit lifecycle names used by client delivery history; retain earlier preview keys.
+definitions.appointment_rescheduled=definitions.rescheduled;
+definitions.appointment_cancelled=definitions.cancelled;
+definitions.appointment_reminder=definitions.reminder;
+definitions.practitioner_appointment_reminder=['notifications','A reminder about your assigned appointment','Your assigned appointment reminder','An appointment assigned to you starts within the next 24 hours. Review the administrative details through your secure staff access.'];
+
 export const EMAIL_CATEGORIES = Object.freeze(Object.keys(definitions));
 const allowedKeys = new Set(['reference', 'recipientName', 'startsAt', 'practitionerName', 'actionUrl']);
 

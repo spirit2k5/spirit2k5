@@ -9,3 +9,7 @@ verify_jwt = false
 # The private database scheduler supplies a five-minute, single-use token.
 [functions.isiyalo-email-worker]
 verify_jwt = false
+
+# Recovery requests have fixed recipients resolved server-side, generic responses and durable rate limits.
+[functions.isiyalo-password-reset]
+verify_jwt = false

@@ -16,10 +16,14 @@ Deno.serve(async(req:Request)=>{
   const authorized=await admin.rpc('isiyalo_email_worker_authorize',{p_token:token});
   if(authorized.error)return response(503);
   if(authorized.data!==true)return response(401);
+  const reminders=await admin.rpc('isiyalo_email_queue_reminders');
+  if(reminders.error)return response(503);
   const started=Date.now();
   for(let i=0;i<10&&Date.now()-started<40000;i++){
    const sent=await dispatchOne(admin,resendKey);
-   if(!sent.claimed||sent.outcome?.retryable)break;
+   // A null claim can mean a stale row was retired. Continue the bounded batch
+   // so cancelled/changed appointments cannot delay valid messages behind them.
+   if(sent.outcome?.retryable)break;
   }
   return response(200);
  }catch{/* Do not log tokens, recipients or payloads. Durable leases recover on the next run. */return response(503);}

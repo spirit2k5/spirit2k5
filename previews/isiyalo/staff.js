@@ -1,14 +1,14 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id),core=window.IsiyaloCalendarCore,config=window.ISIYALO_CALENDAR;
-  let client=null,epoch=0,busy=false,selectedDay=null;
+  let client=null,epoch=0,busy=false,selectedDay=null,contactRevision=0;
   let state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};
   const isAdmin=()=>state.member?.role==='admin';
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const status=(text,error=false)=>{const box=$('staff-status');box.textContent=text;box.classList.toggle('is-error',error);box.classList.toggle('error',error);};
   const personName=id=>state.people.find(p=>p.id===id)?.display_name||'Practitioner';
   const roomName=id=>state.rooms.find(r=>r.id===id)?.name||'No room';
-  function resetView(){window.IsiyaloEmailAdmin?.reset();selectedDay=null;$('staff-month-grid')?.replaceChildren();$('staff-day-agenda')?.replaceChildren();$('staff-month-agenda')?.replaceChildren();staffTab='overview';$('staff-request-list')?.replaceChildren();$('staff-request-count')?.replaceChildren();$('staff-admin-summary')?.replaceChildren();$('staff-admin-agenda')?.replaceChildren();++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
+  function resetView(){clearClientContact();window.IsiyaloEmailAdmin?.reset();selectedDay=null;$('staff-month-grid')?.replaceChildren();$('staff-day-agenda')?.replaceChildren();$('staff-month-agenda')?.replaceChildren();staffTab='overview';$('staff-request-list')?.replaceChildren();$('staff-request-count')?.replaceChildren();$('staff-admin-summary')?.replaceChildren();$('staff-admin-agenda')?.replaceChildren();++epoch;$('staff-week-overview')?.remove();$('staff-cancelled-history')?.remove();state={demo:false,user:null,member:null,people:[],rooms:[],windows:[],events:[]};document.querySelectorAll('form').forEach(form=>{form.reset();delete form.dataset.editId;});for(const id of ['person-filter','room-filter','window-practitioner','window-room','event-practitioner','event-room'])$(id).replaceChildren();$('workspace-view').hidden=true;$('password-view').hidden=true;$('login-view').hidden=false;$('team-admin').hidden=true;$('week-calendar').replaceChildren();$('event-list').replaceChildren();$('window-list').replaceChildren();$('team-list').replaceChildren();$('room-list').replaceChildren();$('user-label').textContent='';$('calendar-summary').textContent='';$('invitation-link').value='';$('invitation-result').hidden=true;$('week-date').value=core.monday();}
   function setupClient(){if(client)return client;if(!config?.enabled||!window.supabase)throw Error('The staff connection is unavailable. Please contact the centre.');client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});const owner=client;client.auth.onAuthStateChange(event=>{if(client===owner&&event==='SIGNED_OUT'&&!state.demo){resetView();}});return client;}
   function monthBounds(day){
     const first=day.slice(0,7)+'-01',d=new Date(first+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);
@@ -212,6 +212,7 @@
     const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw Error(result.message||'Email management is unavailable.');return result;
   }
   function showWorkspace(){
+    if(!isAdmin()){clearClientContact();$('booking-client-name').value='';$('booking-client-email').value='';$('booking-client-notifications').checked=false;}
     $('login-view').hidden=true;$('password-view').hidden=true;$('workspace-view').hidden=false;$('team-admin').hidden=!isAdmin();if(isAdmin())window.IsiyaloEmailAdmin?.connect({demo:state.demo,request:emailAdminRequest});else window.IsiyaloEmailAdmin?.reset();
     document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!isAdmin());
     $('user-label').textContent=(isAdmin()?'Centre administrator':'Practitioner')+' · '+(state.demo?'Demo account':state.user.email);
@@ -317,6 +318,7 @@
   function syncBookingForm(){
     const form=$('event-form');if(!form)return;
     const request=isAdmin()&&!form.dataset.editId&&$('event-status').value==='booked';
+    $('booking-client-fields').hidden=!request;$('booking-client-fields').disabled=!request;
     for(const id of ['staff-service-label','staff-service-label-text']){const n=$(id);if(n)n.hidden=!request;}
     const submit=form.querySelector('button[type=submit]');if(submit){submit.textContent=request?'Send booking request':$('event-status').value==='blocked'?'Save unavailable time':'Save appointment';submit.prepend(staffIcon(request?'mail':'check'));}
     const title=$('event-title'),label=document.querySelector('label[for=event-title]'),help=$('event-title-help'),extra=$('event-note').closest('details');
@@ -324,14 +326,37 @@
     const message=form.closest('.panel').querySelector('p.muted');if(message)message.textContent=request?'Choose the practitioner, room and time. They must accept before it becomes booked.':$('event-status').value==='blocked'?'Choose the time you are unavailable. Leave the room blank to block your whole schedule.':'Choose the appointment details, then save.';
     const heading=$('event-heading');if(heading)heading.textContent=request?'Request an appointment':$('event-status').value==='blocked'?'Set unavailable':'Appointment';
   }
+  function clientContactValues(prefix){
+    const name=$(prefix+'-name').value.trim(),email=$(prefix+'-email').value.trim().toLowerCase(),notifications=$(prefix+'-notifications').checked;
+    if((name||email||notifications)&&(name.length<2||name.length>120||!email||!$(prefix+'-email').checkValidity()))throw Error('Enter the client’s full name and a valid email address, or leave the contact fields empty.');
+    if(/[\u0000-\u001f\u007f]/.test(name+email))throw Error('Use plain contact details.');
+    return {name,email,notifications};
+  }
+  function clearClientContact(){
+    ++contactRevision;const form=$('client-contact-form');if(!form)return;
+    form.reset();delete form.dataset.sourceType;delete form.dataset.sourceId;$('client-contact-summary').textContent='';$('client-contact-panel').hidden=true;
+  }
+  async function openClientContact(sourceType,item){
+    if(!isAdmin())throw Error('Administrator access is required.');
+    clearClientContact();const revision=contactRevision,current=epoch,owner=state.user?.id;
+    let contact=null;
+    if(state.demo)contact=state.demoContacts?.[sourceType+'/'+item.id]||null;
+    else{const result=await client.rpc('isiyalo_get_booking_contact',{p_source_type:sourceType,p_source_id:item.id});if(current!==epoch||revision!==contactRevision||!isAdmin()||state.user?.id!==owner)return;if(result.error)throw Error('The client email preferences could not be loaded.');contact=result.data;}
+    if(current!==epoch||revision!==contactRevision||!isAdmin())return;
+    const form=$('client-contact-form');form.dataset.sourceType=sourceType;form.dataset.sourceId=item.id;
+    $('client-contact-name').value=contact?.name||'';$('client-contact-email').value=contact?.email||'';$('client-contact-notifications').checked=Boolean(contact?.notifications);
+    $('client-contact-summary').textContent=personName(item.practitioner_id)+' · '+core.dayLabel(core.dateKey(item.starts_at))+' '+core.clock(item.starts_at)+(sourceType==='request'?' · '+(item.status==='accepted'?'Accepted request':item.status==='declined'?'Declined request':'Pending request — not confirmed'):' · Confirmed appointment');
+    selectStaffTab('bookings');$('client-contact-panel').hidden=false;$('client-contact-panel').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
   async function createBookingRequest(record){
     const req={practitioner_id:record.practitioner_id,room_id:record.room_id,starts_at:record.starts_at,ends_at:record.ends_at,service_label:$('staff-service-label')?.value||'General consultation'};
+    const contact=clientContactValues('booking-client');
     if(Date.parse(req.starts_at)<=Date.now())throw Error('Choose a future appointment time.');
     if(state.demo){
       if((state.requests||[]).some(r=>r.status==='pending'&&r.practitioner_id===req.practitioner_id&&r.room_id===req.room_id&&r.starts_at===req.starts_at&&r.ends_at===req.ends_at))throw Error('That request already exists.');
-      (state.requests||=[]).push({...req,id:crypto.randomUUID(),status:'pending'});render();
+      const id=crypto.randomUUID();(state.requests||=[]).push({...req,id,status:'pending'});if(contact.name||contact.email)(state.demoContacts||={})['request/'+id]=contact;render();
     }else{
-      const result=await client.from('isiyalo_booking_requests').insert(req).select('id');
+      const result=await client.rpc('isiyalo_create_client_booking_request',{p_practitioner_id:req.practitioner_id,p_room_id:req.room_id,p_starts_at:req.starts_at,p_ends_at:req.ends_at,p_service_label:req.service_label,p_name:contact.name,p_email:contact.email,p_notifications:contact.notifications});
       if(result.error)throw Error(result.error.code==='23505'?'That request already exists.':'Unable to send request. Check the details and try again.');
       await load();
     }
@@ -361,6 +386,7 @@
     const sorted=[...requests].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||a.starts_at.localeCompare(b.starts_at));
     for(const req of sorted){const card=el('div',undefined,'staff-request-card');card.append(el('strong',req.service_label||'General consultation'),el('span',personName(req.practitioner_id),'muted'),el('span',core.dayLabel(core.dateKey(req.starts_at))+' · '+core.clock(req.starts_at)+'–'+core.clock(req.ends_at)+' · '+roomName(req.room_id)),el('span',req.status==='pending'?'Waiting for acceptance':req.status==='accepted'?'Accepted':'Declined','request-status '+req.status));
       if(req.status==='pending'&&(!isAdmin()||state.demo)){const buttons=el('div',undefined,'list-actions');const accept=action(state.demo&&isAdmin()?'Accept (demo practitioner)':'Accept',()=>answerBookingRequest(req,true));const decline=action('Decline',()=>{if(window.confirm('Decline this appointment request?'))return answerBookingRequest(req,false);});buttons.append(accept,decline);card.append(buttons);}
+      if(isAdmin()){const contacts=el('div',undefined,'list-actions');contacts.append(action('Client emails',()=>openClientContact('request',req)));card.append(contacts);}
       list.append(card);
     }
   }
@@ -370,7 +396,7 @@
     renderOverview(events,windows,filtered(state.events).filter(e=>e.status==='cancelled'));
     $('calendar-summary').textContent=`${events.filter(e=>e.status==='booked').length} bookings · ${windows.length} offered windows · South African time (SAST). Bookings and blocks override offered hours.`;
     const eventList=$('event-list'),windowList=$('window-list');eventList.replaceChildren();windowList.replaceChildren();
-    for(const item of events){listItem(eventList,item.title||'Private appointment',`${personName(item.practitioner_id)} · ${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)}`+(item.private_note?' · '+item.private_note:''),[action('Edit',()=>edit(item,'event')),action('Cancel appointment',()=>{if(window.confirm('Cancel this appointment or blocked time?'))return save('isiyalo_calendar_events',{status:'cancelled'},item.id);})]);}
+    for(const item of events){listItem(eventList,item.title||'Private appointment',`${personName(item.practitioner_id)} · ${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)}`+(item.private_note?' · '+item.private_note:''),[action('Edit',()=>edit(item,'event')),...(isAdmin()&&item.status==='booked'?[action('Client emails',()=>openClientContact('event',item))]:[]),action('Cancel appointment',()=>{if(window.confirm('Cancel this appointment or blocked time?'))return save('isiyalo_calendar_events',{status:'cancelled'},item.id);})]);}
     for(const item of windows){listItem(windowList,personName(item.practitioner_id),`${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)} · ${item.published?'Published':'Unpublished'}`,[action('Edit',()=>edit(item,'window')),action(item.published?'Unpublish':'Publish',()=>save('isiyalo_availability_windows',{published:!item.published},item.id))]);}
     if(!events.length)eventList.append(el('p','No bookings or blocked times in this period.','empty-state'));if(!windows.length)windowList.append(el('p','No working hours yet. Add some using the form above.','empty-state'));
     if(isAdmin()){
@@ -398,6 +424,15 @@
   async function run(fn){if(busy)return;busy=true;const controls=[...document.querySelectorAll('button,input,select,textarea')].map(control=>[control,control.disabled]);controls.forEach(([control])=>control.disabled=true);try{await fn();}catch(error){status(error.message||'The action could not be completed.',true);}finally{controls.forEach(([control,disabled])=>control.disabled=disabled);if(state.member)for(const id of ['window-practitioner','event-practitioner'])$(id).disabled=!isAdmin();busy=false;}}
   function dateRecord(prefix){const record={practitioner_id:$(prefix+'-practitioner').value,room_id:$(prefix+'-room').value||null,starts_at:core.localToISO($(prefix+'-start').value),ends_at:core.localToISO($(prefix+'-end').value)};core.validateRange(record.starts_at,record.ends_at);if(!record.practitioner_id)throw Error('Choose a practitioner.');return record;}
   for(const prefix of ['window','event']){$(prefix+'-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const record=dateRecord(prefix),form=$(prefix+'-form');if(prefix==='window'){if(!record.room_id)throw Error('Choose a room for the offered hours.');record.published=$('window-published').checked;}else{record.status=$('event-status').value;record.title=$('event-title').value.trim()||'Private appointment';record.private_note=$('event-note').value.trim();if(record.status==='booked'&&!record.room_id)throw Error('A booked appointment needs a room.');}if(prefix==='event'&&isAdmin()&&!form.dataset.editId&&record.status==='booked'){await createBookingRequest(record);}else{await save(prefix==='window'?'isiyalo_availability_windows':'isiyalo_calendar_events',record,form.dataset.editId);}delete form.dataset.editId;form.reset();showWorkspace();});});const clear=action('Start again',()=>{delete $(prefix+'-form').dataset.editId;$(prefix+'-form').reset();showWorkspace();});$(prefix+'-form').append(clear);}
+  $('client-contact-close').addEventListener('click',clearClientContact);
+  $('client-contact-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{
+    if(!isAdmin())throw Error('Administrator access is required.');
+    const form=$('client-contact-form'),sourceType=form.dataset.sourceType,sourceId=form.dataset.sourceId,contact=clientContactValues('client-contact'),current=epoch,revision=contactRevision,owner=state.user?.id;
+    if(!['request','event'].includes(sourceType)||!sourceId)throw Error('Choose an appointment first.');
+    if(state.demo){const key=sourceType+'/'+sourceId;if(contact.name||contact.email)(state.demoContacts||={})[key]=contact;else delete state.demoContacts?.[key];}
+    else{const result=await client.rpc('isiyalo_set_booking_contact',{p_source_type:sourceType,p_source_id:sourceId,p_name:contact.name,p_email:contact.email,p_notifications:contact.notifications});if(current!==epoch||revision!==contactRevision||!isAdmin()||state.user?.id!==owner)return;if(result.error)throw Error('Client email preferences could not be saved.');}
+    if(current!==epoch||revision!==contactRevision||!isAdmin())return;clearClientContact();status(state.demo?'Demo client email preferences updated. No contact details or emails were sent.':contact.notifications?'Client appointment emails enabled. A pending request is still awaiting practitioner acceptance.':'Client contact preferences saved. Future appointment emails are off.');
+  });});
   $('login-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const sdk=setupClient(),result=await sdk.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});$('login-password').value='';if(result.error)throw Error('Sign-in failed. Check your email, password and account activation.');try{await load();}catch(error){await sdk.auth.signOut({scope:'local'});resetView();throw error;}});});
   $('logout').addEventListener('click',()=>run(async()=>{const sdk=client;client=null;let serverError=false;if(sdk&&!state.demo){try{const result=await sdk.auth.signOut({scope:'local'});serverError=Boolean(result.error);}catch(_){serverError=true;}finally{try{await sdk.auth.stopAutoRefresh();}catch(_){serverError=true;}}}resetView();status(serverError?'Signed out of this tab. The server sign-out could not be confirmed.':'You have signed out.');}));
   $('refresh').addEventListener('click',()=>run(async()=>{try{await load();}catch(error){resetView();throw error;}}));

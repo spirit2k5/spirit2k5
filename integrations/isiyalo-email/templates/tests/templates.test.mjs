@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { BRAND, EMAIL_CATEGORIES, TEMPLATE_VERSION, renderEmail, validateActionUrl } from '../../templates.mjs';
 
-test('all 27 categories produce branded HTML, plain text and one of the four fixed sender roles', () => {
+test('all 31 categories produce branded HTML, plain text and one of the four fixed sender roles', () => {
   assert.equal(TEMPLATE_VERSION, '1');
-  assert.equal(EMAIL_CATEGORIES.length, 27);
+  assert.equal(EMAIL_CATEGORIES.length, 31);
   for (const category of EMAIL_CATEGORIES) {
     const email = renderEmail(category, { reference: 'REF-123', recipientName: 'Recipient', startsAt: '2027-01-14T08:00:00Z', practitionerName: 'Practitioner' });
     assert.match(email.from, /^Isiyalo Wellness Centre <(?:noreply|bookings|notifications|admin)@isiyalowellness\.co\.za>$/);
