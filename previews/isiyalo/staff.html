@@ -14,7 +14,7 @@
   <script src="vendor/supabase.min.js" defer></script>
   <script src="calendar-core.js" defer></script>
   <script src="email-admin.js?v=20261212-3" defer></script>
-  <script src="staff.js?v=20261212-3" defer></script>
+  <script src="staff.js?v=20261213-rooms" defer></script>
 <link rel="stylesheet" href="experience.css?v=20261206-1"/><link rel="stylesheet" href="ui-polish.css?v=20261210-fit6">
 <link rel="stylesheet" href="email-admin.css?v=20261211-1"></head>
 <body data-experience="workspace" data-experience-page="staff">
@@ -86,7 +86,7 @@
 
       <div class="planning-grid">
         <section class="panel" aria-labelledby="availability-heading">
-          <p class="eyebrow">Make room</p><h2 id="availability-heading">Your availability.</h2><p class="muted">Add a time window when you can see clients. Publish it when you are ready for it to appear on the public schedule.</p>
+          <p class="eyebrow">Make room</p><h2 id="availability-heading">Your availability.</h2><p class="muted">No published hours means unavailable. Add and publish your available slots each week. Your suggested room can be changed for each time window.</p>
           <form id="window-form">
             <div class="field-grid"><div class="admin-only"><label for="window-practitioner">Practitioner</label><select id="window-practitioner" required></select></div><div><label for="window-room">Room</label><select id="window-room" required></select></div><div><label for="window-start">Starts</label><input id="window-start" type="datetime-local" required></div><div><label for="window-end">Ends</label><input id="window-end" type="datetime-local" required></div></div>
             <label class="check-label" for="window-published"><input id="window-published" type="checkbox"><span>Publish this availability on the public schedule</span></label>

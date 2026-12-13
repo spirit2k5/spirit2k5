@@ -158,6 +158,9 @@ do $$ declare invitation jsonb; before_count integer; begin
  update public.isiyalo_team_members set active=false where user_id='91000000-0000-4000-8000-000000000003';
  if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000001') is not null then raise exception 'FAIL inactive invitation member accepted'; end if;
  update public.isiyalo_team_members set active=true where user_id='91000000-0000-4000-8000-000000000003';
+ update public.isiyalo_practitioners set active=false where id='93000000-0000-4000-8000-000000000003';
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000001') is not null then raise exception 'FAIL inactive practitioner profile invited'; end if;
+ update public.isiyalo_practitioners set active=true where id='93000000-0000-4000-8000-000000000003';
  update auth.users set email_confirmed_at=now() where id='91000000-0000-4000-8000-000000000003';
  if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000001') is not null then raise exception 'FAIL verified account reinvited'; end if;
  update auth.users set email_confirmed_at=null,created_at=now()-interval '11 minutes' where id='91000000-0000-4000-8000-000000000003';
@@ -173,5 +176,33 @@ do $$ declare invitation jsonb; before_count integer; begin
  select count(*) into before_count from public.isiyalo_email_history where idempotency_key='isiyalo/invite/96000000-0000-4000-8000-000000000001';
  if before_count<>1 or public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000001') is not null then raise exception 'FAIL invitation reservation replay'; end if;
  if exists(select 1 from isiyalo_private.email_outbox where id=(invitation->>'id')::uuid) then raise exception 'FAIL invitation token queued'; end if;
+
+ -- Reuse the synthetic unverified account for an administrator invitation.
+ -- Administrator mail follows its own preference, independent of practitioner mail.
+ update public.isiyalo_team_members set role='admin',practitioner_id=null where user_id='91000000-0000-4000-8000-000000000003';
+ update public.isiyalo_team_invitations set id='96000000-0000-4000-8000-000000000002' where id='96000000-0000-4000-8000-000000000001';
+ update public.isiyalo_email_settings set preferences=jsonb_set(jsonb_set(preferences,'{practitioner}','false'),'{admin}','false');
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL admin invitation preference ignored'; end if;
+ update public.isiyalo_email_settings set preferences=jsonb_set(preferences,'{admin}','true');
+ update public.isiyalo_team_members set active=false where user_id='91000000-0000-4000-8000-000000000003';
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL inactive administrator invited'; end if;
+ update public.isiyalo_team_members set active=true where user_id='91000000-0000-4000-8000-000000000003';
+ update auth.users set email_confirmed_at=now() where id='91000000-0000-4000-8000-000000000003';
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL verified administrator reinvited'; end if;
+ update auth.users set email_confirmed_at=null,last_sign_in_at=now() where id='91000000-0000-4000-8000-000000000003';
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL signed-in administrator reinvited'; end if;
+ update auth.users set last_sign_in_at=null,created_at=now()-interval '11 minutes' where id='91000000-0000-4000-8000-000000000003';
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL old pending administrator invited'; end if;
+ update auth.users set created_at=now() where id='91000000-0000-4000-8000-000000000003';
+ insert into isiyalo_private.email_suppressions(recipient,reason) values('unverified@automatic-test.invalid','bounced');
+ if public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL suppressed administrator invited'; end if;
+ delete from isiyalo_private.email_suppressions where recipient='unverified@automatic-test.invalid';
+ invitation:=public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002');
+ if invitation is null or invitation->>'recipient'<>'unverified@automatic-test.invalid' then raise exception 'FAIL recent pending administrator invitation'; end if;
+ select count(*) into before_count from public.isiyalo_email_history where idempotency_key='isiyalo/invite/96000000-0000-4000-8000-000000000002';
+ if before_count<>1 or public.isiyalo_email_invitation_start('96000000-0000-4000-8000-000000000002') is not null then raise exception 'FAIL administrator invitation reservation replay'; end if;
+ if exists(select 1 from isiyalo_private.email_outbox where id=(invitation->>'id')::uuid) then raise exception 'FAIL administrator invitation token queued'; end if;
+ if not exists(select 1 from public.isiyalo_email_history where id=(invitation->>'id')::uuid and subject='Your staff login invitation | Isiyalo')
+ or exists(select 1 from public.isiyalo_email_history h where h.id=(invitation->>'id')::uuid and (to_jsonb(h) ?| array['token_hash','activation_url','html','text'] or to_jsonb(h)::text like '%token_hash=%')) then raise exception 'FAIL administrator invitation retained token or wrong subject'; end if;
 end $$;
 rollback;

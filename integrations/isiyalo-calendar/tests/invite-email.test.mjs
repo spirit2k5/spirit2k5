@@ -13,6 +13,13 @@ function database(result={data:{id:'history-id',recipient:'practitioner@example.
  const writes=[];let calls=0;
  return {writes,get calls(){return calls;},rpc:async()=>{calls++;return result;},from:()=>({update:row=>({eq:(name,id)=>({in:async(name,statuses)=>{writes.push({row,id,statuses});return {error:null};}})})})};
 }
+test('invitation subject and title suit administrator and practitioner logins',()=>{
+ const email=renderInvitationEmail(destination);
+ assert.equal(email.subject,'Your staff login invitation | Isiyalo');
+ assert.match(email.html,/Set up your Isiyalo staff login/);
+ assert.match(email.text,/Set up your Isiyalo staff login/);
+ assert.doesNotMatch(email.subject+email.html+email.text,/practitioner login/);
+});
 test('disabled/missing-key invitations cannot invoke the provider',async()=>{
  for(const [admin,apiKey] of [[database({data:null,error:null}),'key'],[database(),null]]){
   let sent=false;assert.equal(await sendInvitationEmail({admin,apiKey,invitationId:'invitation-id',destination},async()=>{sent=true;}),'unavailable');assert.equal(sent,false);assert.equal(admin.writes.length,0);

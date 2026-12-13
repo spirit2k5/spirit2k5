@@ -19,6 +19,18 @@
   function practitionerRange(member){return member.role==='practitioner'?monthBounds(selectedDay||core.dateKey()):weekBounds();}
   function options(id,items,allLabel){const target=$(id),old=target.value;target.replaceChildren();if(allLabel){const o=el('option',allLabel);o.value='';target.append(o);}for(const item of items){const o=el('option',item.name||item.display_name);o.value=item.id;target.append(o);}if([...target.options].some(o=>o.value===old))target.value=old;}
   function defaultTimes(){const selected=$('week-date').value;const day=state.member&&!isAdmin()?(selectedDay||core.dateKey()):core.monday()===selected?core.dateKey():selected;for(const prefix of ['window','event']){if(!$(`${prefix}-form`).dataset.editId){$(`${prefix}-start`).value=day+'T10:00';$(`${prefix}-end`).value=day+'T11:00';}}}
+  function applyDefaultRoom(prefix){
+    const form=$(prefix+'-form'),room=$(prefix+'-room');
+    if(form.dataset.editId||form.dataset.roomChosen==='true'||(prefix==='event'&&$('event-status').value==='blocked'))return;
+    const person=state.people.find(p=>p.id===$(prefix+'-practitioner').value);
+    const preferred=state.rooms.find(r=>r.id===person?.default_room_id&&r.active);
+    room.value=preferred?.id||room.options[0]?.value||'';
+  }
+  function bindRoomDefaults(prefix){
+    $(prefix+'-room').addEventListener('change',()=>{$(prefix+'-form').dataset.roomChosen='true';});
+    $(prefix+'-practitioner').addEventListener('change',()=>applyDefaultRoom(prefix));
+    $(prefix+'-form').addEventListener('reset',()=>{delete $(prefix+'-form').dataset.roomChosen;});
+  }
 
   // Progressive presentation layer: existing forms, handlers, permissions and SDK stay intact.
   const staffIcons={
@@ -97,7 +109,7 @@
     if($('staff-admin-home'))$('staff-admin-home').hidden=!isAdmin();
     if($('staff-home-admin'))$('staff-home-admin').hidden=!isAdmin();
     if($('staff-home-subtitle'))$('staff-home-subtitle').textContent=state.demo?'Demo account · All changes are temporary.':isAdmin()?'Manage staff, rooms and appointments in one place.':'Manage your own appointments and working hours.';
-    const hoursHelp=$('window-form').closest('.panel').querySelector('p.muted');if(hoursHelp)hoursHelp.textContent=isAdmin()?'Select a practitioner, room and the hours they are available.':'Choose the room and times you are available.';
+    const hoursHelp=$('window-form').closest('.panel').querySelector('p.muted');if(hoursHelp)hoursHelp.textContent=(isAdmin()?'Select a practitioner, room and available hours.':'Choose your room and available hours.')+' No published hours means unavailable. Add and publish your slots each week; the suggested room can be changed.';
     syncBookingForm();
     const month=$('staff-month-layout');if(month)month.hidden=isAdmin();
     for(const id of ['week-calendar','staff-week-overview','calendar-summary']){const n=$(id);if(n)n.hidden=!isAdmin();}
@@ -179,7 +191,7 @@
     for(const [id,label] of [['event-form','Save appointment'],['window-form','Save working hours'],['room-form','Save room']]){
       const b=$(id).querySelector('button[type=submit]');if(b)b.textContent=label;
     }
-    const type=$('event-status');type.addEventListener('change',syncBookingForm);
+    const type=$('event-status');type.addEventListener('change',()=>{applyDefaultRoom('event');syncBookingForm();});
     const serviceLabel=el('label','What is the appointment for?');serviceLabel.htmlFor='staff-service-label';serviceLabel.id='staff-service-label-text';const serviceSelect=el('select');serviceSelect.id='staff-service-label';for(const value of ['General consultation','Counselling','Clinical psychology','Family mediation','Social work','Occupational therapy','Educational psychology','Other consultation']){const o=el('option',value);o.value=value;serviceSelect.append(o);}type.after(serviceLabel,serviceSelect);for(const o of type.options){if(o.value==='booked')o.textContent='Appointment';if(o.value==='blocked')o.textContent='Time off / unavailable';}
     const note=$('event-note'),noteLabel=document.querySelector('label[for=event-note]');
     const extra=el('details',undefined,'staff-extra');extra.append(el('summary','Add a note (optional)'));noteLabel.before(extra);extra.append(noteLabel,note);extra.append(el('p','Do not include medical or clinical information.','fine-print'));
@@ -218,7 +230,7 @@
     $('user-label').textContent=(isAdmin()?'Centre administrator':'Practitioner')+' · '+(state.demo?'Demo account':state.user.email);
     $('demo-label').hidden=!state.demo;
     options('person-filter',state.people.filter(p=>p.active),isAdmin()?'All practitioners':null);options('room-filter',state.rooms.filter(r=>r.active),'All rooms');
-    for(const prefix of ['window','event']){options(prefix+'-practitioner',state.people.filter(p=>p.active));options(prefix+'-room',state.rooms.filter(r=>r.active),prefix==='event'?'No room · absence/block only':null);$(prefix+'-practitioner').disabled=!isAdmin();if(!isAdmin())$(prefix+'-practitioner').value=state.member.practitioner_id;}
+    for(const prefix of ['window','event']){options(prefix+'-practitioner',state.people.filter(p=>p.active));options(prefix+'-room',state.rooms.filter(r=>r.active),prefix==='event'?'No room · absence/block only':null);$(prefix+'-practitioner').disabled=!isAdmin();if(!isAdmin())$(prefix+'-practitioner').value=state.member.practitioner_id;applyDefaultRoom(prefix);}
     if(!isAdmin())$('person-filter').value=state.member.practitioner_id;
     initFriendlyWorkspace();selectStaffTab(staffTab);defaultTimes();render();
   }
@@ -400,7 +412,7 @@
     for(const item of windows){listItem(windowList,personName(item.practitioner_id),`${core.dayLabel(core.dateKey(item.starts_at))} ${core.clock(item.starts_at)}–${core.clock(item.ends_at)} · ${roomName(item.room_id)} · ${item.published?'Published':'Unpublished'}`,[action('Edit',()=>edit(item,'window')),action(item.published?'Unpublish':'Publish',()=>save('isiyalo_availability_windows',{published:!item.published},item.id))]);}
     if(!events.length)eventList.append(el('p','No bookings or blocked times in this period.','empty-state'));if(!windows.length)windowList.append(el('p','No working hours yet. Add some using the form above.','empty-state'));
     if(isAdmin()){
-      const team=$('team-list');team.replaceChildren();state.people.forEach(p=>listItem(team,p.display_name,(p.profession||'Practitioner')+' · '+(p.active?'Active':'Inactive')+' · '+(p.published?'Public profile':'Unpublished profile'),[action(p.published?'Hide profile':'Publish profile',()=>save('isiyalo_practitioners',{published:!p.published},p.id)),action(p.active?'Deactivate':'Activate',()=>save('isiyalo_practitioners',{active:!p.active,published:p.active?false:p.published},p.id))]));if(!state.people.length)team.append(el('p','No practitioners yet. Use the form above to invite one.','empty-state'));
+      const team=$('team-list');team.replaceChildren();state.people.forEach(p=>listItem(team,p.display_name,(p.profession||'Practitioner')+' · '+(p.default_room_id?roomName(p.default_room_id):'No default room')+' · '+(p.active?'Active':'Inactive')+' · '+(p.published?'Public profile':'Unpublished profile'),[action(p.published?'Hide profile':'Publish profile',()=>save('isiyalo_practitioners',{published:!p.published},p.id)),action(p.active?'Deactivate':'Activate',()=>save('isiyalo_practitioners',{active:!p.active,published:p.active?false:p.published},p.id))]));if(!state.people.length)team.append(el('p','No practitioners yet. Use the form above to invite one.','empty-state'));
       const rooms=$('room-list');rooms.replaceChildren();state.rooms.forEach(r=>listItem(rooms,r.name,r.active?'Active room':'Inactive room',[action(r.active?'Deactivate':'Activate',()=>save('isiyalo_rooms',{active:!r.active},r.id))]));
     }
     renderAdminHome();renderRequests();renderMonthCalendar();
@@ -411,7 +423,7 @@
     const current=++epoch;if(state.demo){showWorkspace();return;}
     const sdk=setupClient(),{data:userData,error:userError}=await sdk.auth.getUser();if(current!==epoch)return;if(userError||!userData.user?.email_confirmed_at)throw Error('Your verified staff login is required.');
     const user=userData.user;const member=await sdk.from('isiyalo_team_members').select('role,practitioner_id,active').eq('user_id',user.id).eq('active',true).maybeSingle();if(current!==epoch)return;if(member.error||!member.data)throw Error('This account has no active staff access. Contact the centre administrator.');
-    const r=practitionerRange(member.data);const results=await Promise.all([sdk.from('isiyalo_practitioners').select('id,display_name,profession,published,active').order('display_name'),sdk.from('isiyalo_rooms').select('id,name,active').order('name'),sdk.from('isiyalo_availability_windows').select('id,practitioner_id,room_id,starts_at,ends_at,published').lt('starts_at',r.end).gt('ends_at',r.start).order('starts_at').limit(1001),sdk.from('isiyalo_calendar_events').select('id,practitioner_id,room_id,starts_at,ends_at,status,title,private_note').lt('starts_at',r.end).gt('ends_at',r.start).order('starts_at').limit(1001),sdk.from('isiyalo_booking_requests').select('id,practitioner_id,room_id,starts_at,ends_at,status,created_at,responded_at,event_id,service_label').order('created_at',{ascending:false}).limit(1000)]);
+    const r=practitionerRange(member.data);const results=await Promise.all([sdk.from('isiyalo_practitioners').select('id,display_name,profession,published,active,default_room_id').order('display_name'),sdk.from('isiyalo_rooms').select('id,name,active').order('name'),sdk.from('isiyalo_availability_windows').select('id,practitioner_id,room_id,starts_at,ends_at,published').lt('starts_at',r.end).gt('ends_at',r.start).order('starts_at').limit(1001),sdk.from('isiyalo_calendar_events').select('id,practitioner_id,room_id,starts_at,ends_at,status,title,private_note').lt('starts_at',r.end).gt('ends_at',r.start).order('starts_at').limit(1001),sdk.from('isiyalo_booking_requests').select('id,practitioner_id,room_id,starts_at,ends_at,status,created_at,responded_at,event_id,service_label').order('created_at',{ascending:false}).limit(1000)]);
     if(current!==epoch)return;if(results.some(v=>v.error))throw Error('The calendars could not be loaded. Check your connection and staff access.');if(results.some(v=>v.data.length>1000))throw Error('Too many entries for this view. Please contact the administrator.');
     state={demo:false,user,member:member.data,people:results[0].data,rooms:results[1].data,windows:results[2].data,events:results[3].data,requests:results[4].data};showWorkspace();status('Calendar up to date.');
   }
@@ -423,6 +435,7 @@
   }
   async function run(fn){if(busy)return;busy=true;const controls=[...document.querySelectorAll('button,input,select,textarea')].map(control=>[control,control.disabled]);controls.forEach(([control])=>control.disabled=true);try{await fn();}catch(error){status(error.message||'The action could not be completed.',true);}finally{controls.forEach(([control,disabled])=>control.disabled=disabled);if(state.member)for(const id of ['window-practitioner','event-practitioner'])$(id).disabled=!isAdmin();busy=false;}}
   function dateRecord(prefix){const record={practitioner_id:$(prefix+'-practitioner').value,room_id:$(prefix+'-room').value||null,starts_at:core.localToISO($(prefix+'-start').value),ends_at:core.localToISO($(prefix+'-end').value)};core.validateRange(record.starts_at,record.ends_at);if(!record.practitioner_id)throw Error('Choose a practitioner.');return record;}
+  for(const prefix of ['window','event'])bindRoomDefaults(prefix);
   for(const prefix of ['window','event']){$(prefix+'-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const record=dateRecord(prefix),form=$(prefix+'-form');if(prefix==='window'){if(!record.room_id)throw Error('Choose a room for the offered hours.');record.published=$('window-published').checked;}else{record.status=$('event-status').value;record.title=$('event-title').value.trim()||'Private appointment';record.private_note=$('event-note').value.trim();if(record.status==='booked'&&!record.room_id)throw Error('A booked appointment needs a room.');}if(prefix==='event'&&isAdmin()&&!form.dataset.editId&&record.status==='booked'){await createBookingRequest(record);}else{await save(prefix==='window'?'isiyalo_availability_windows':'isiyalo_calendar_events',record,form.dataset.editId);}delete form.dataset.editId;form.reset();showWorkspace();});});const clear=action('Start again',()=>{delete $(prefix+'-form').dataset.editId;$(prefix+'-form').reset();showWorkspace();});$(prefix+'-form').append(clear);}
   $('client-contact-close').addEventListener('click',clearClientContact);
   $('client-contact-form').addEventListener('submit',event=>{event.preventDefault();run(async()=>{

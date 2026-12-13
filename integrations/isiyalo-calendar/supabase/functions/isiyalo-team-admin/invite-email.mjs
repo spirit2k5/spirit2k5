@@ -12,12 +12,12 @@ export function invitationDestination(value){
 }
 
 export function renderInvitationEmail(destination){
- const link=invitationDestination(destination),title='Set up your Isiyalo practitioner login';
- const body='<p>Your administrator has added you to Isiyalo Wellness Centre. Open your private invitation below and choose your own password to activate your staff login.</p>'
+ const link=invitationDestination(destination),title='Set up your Isiyalo staff login';
+ const body='<p>You have been added to Isiyalo Wellness Centre. Open your private invitation below and choose your own password to activate your staff login.</p>'
   +'<p><a href="'+escapeHtml(link)+'" style="display:inline-block;padding:13px 22px;background-color:#242424;color:#ffffff;text-decoration:none;border-radius:5px;font-weight:bold">Create your password</a></p>'
   +'<p>Keep this link private. If it has expired, contact your administrator for help. Never send your password to the centre or anyone else.</p>'
   +'<p style="font-size:12px;overflow-wrap:anywhere">If the button does not open, copy this address into your browser:<br>'+escapeHtml(link)+'</p>';
- return {from:'Isiyalo Wellness Centre <noreply@isiyalowellness.co.za>',subject:'Your practitioner login invitation | Isiyalo',html:renderAuthShell(title,body),text:'Isiyalo Wellness Centre\n\n'+title+'\n\nYour administrator has added you to Isiyalo Wellness Centre. Open this private invitation and choose your own password:\n'+link+'\n\nKeep this link private. If it has expired, contact your administrator. Never send your password to anyone.'};
+ return {from:'Isiyalo Wellness Centre <noreply@isiyalowellness.co.za>',subject:'Your staff login invitation | Isiyalo',html:renderAuthShell(title,body),text:'Isiyalo Wellness Centre\n\n'+title+'\n\nYou have been added to Isiyalo Wellness Centre. Open this private invitation and choose your own password:\n'+link+'\n\nKeep this link private. If it has expired, contact your administrator. Never send your password to anyone.'};
 }
 
 /** The short-lived Auth token exists only in request memory and the recipient's email. */

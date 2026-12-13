@@ -1,6 +1,8 @@
 # Isiyalo staff scheduling
 
-Applied to `zshpbytvptwqhbsdxftg` in Isiyalo Management on 6 December 2026. The scheduling migration and protected team-admin function are deployed. Rollback-only hosted database tests passed, and their synthetic Auth fixtures were removed by rollback. Room 1 and Room 2 exist; there are no real staff accounts, practitioner profiles, appointments or invitations yet. The first administrator is pending the owner's new email address. The intake integration stays disabled and separate.
+Applied to `zshpbytvptwqhbsdxftg` in Isiyalo Management. On 13 December 2026, the owner-approved first administrator and three practitioners were added, with all four private password-setup invitations confirmed delivered. The existing rooms are now Counselling Room and Family Room. The practitioners have approved published profiles and saved room defaults, but no availability windows or appointments were created. They remain unavailable for online booking until they activate their accounts and explicitly publish working times; dates can be entered week by week. The administrator can monitor and manage all calendars. The one-time provisioning endpoint is closed with HTTP 410; normal invitations continue through the protected team-admin function. Clinical intake stays disabled and separate.
+
+Apply `room-defaults.sql` after the base calendar schema. Its nullable `default_room_id` suggests a room in new staff forms without reserving it, publishing hours, or limiting later room choices. Existing RLS still limits profile changes to administrators. The earlier installation and bootstrap notes below describe the initial setup process.
 
 ## Contract
 
